@@ -28,20 +28,20 @@ const TabLayout = () => {
         }}
       />
       <Tabs.Screen
-        name="reports"
+        name="my-reports"
         options={{
-          title: t("Reports"),
+          title: t("My Reports"),
           tabBarIcon: ({ color }) => (
-            <FontAwesome size={28} name="clipboard" color={color} />
+            <FontAwesome size={28} name="list-alt" color={color} />
           ),
         }}
       />
       <Tabs.Screen
-        name="profile"
+        name="settings"
         options={{
-          title: t("Profile"),
+          title: t("Settings"),
           tabBarIcon: ({ color }) => (
-            <FontAwesome size={28} name="user" color={color} />
+            <FontAwesome size={28} name="cog" color={color} />
           ),
         }}
       />

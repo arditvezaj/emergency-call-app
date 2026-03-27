@@ -3,16 +3,16 @@ import * as Location from "expo-location";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
@@ -32,7 +32,7 @@ const accidentTypes: {
   { id: "other", label: "Other", icon: "alert-circle", color: "#8E8E93" },
 ];
 
-const ReportAccidentScreen = () => {
+const ReportAccident = () => {
   const [locationAddress, setLocationAddress] = useState(
     "Fetching location...",
   );
@@ -198,7 +198,7 @@ const ReportAccidentScreen = () => {
   );
 };
 
-export default ReportAccidentScreen;
+export default ReportAccident;
 
 const styles = StyleSheet.create({
   container: {

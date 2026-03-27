@@ -48,7 +48,7 @@ const mockReports = [
   },
 ];
 
-export default function ReportsListScreen() {
+const ReportsList = () => {
   const renderReportCard = ({ item }: any) => {
     const isActive = item.status === "Active";
 
@@ -123,7 +123,9 @@ export default function ReportsListScreen() {
       />
     </SafeAreaView>
   );
-}
+};
+
+export default ReportsList;
 
 const styles = StyleSheet.create({
   container: {

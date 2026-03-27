@@ -17,7 +17,7 @@ const EmergencyScreen = () => {
   const router = useRouter();
 
   const handleSOS = () => {
-    router.push("/report-accident");
+    router.push("/report");
     // Alert.alert(
     //   "SOS Activated",
     //   "Sending emergency signals to all contacts...",
