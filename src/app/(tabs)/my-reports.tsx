@@ -3,6 +3,7 @@ import ReportCard from "@/components/molecules/ReportCard";
 import { colors } from "@/constants/colors";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
 type MaterialIconName = React.ComponentProps<
@@ -59,11 +60,12 @@ const mockReports: Report[] = [
 ];
 
 const ReportsList = () => {
+  const { t } = useTranslation();
   const renderItem = ({ item }: { item: Report }) => <ReportCard item={item} />;
 
   return (
     <ViewContainer>
-      <Text style={styles.title}>My Reports</Text>
+      <Text style={styles.title}>{t("My Reports")}</Text>
 
       <FlatList
         data={mockReports}
@@ -74,7 +76,7 @@ const ReportsList = () => {
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Ionicons name="document-text-outline" size={60} color="#C7C7CC" />
-            <Text style={styles.emptyText}>No reports found.</Text>
+            <Text style={styles.emptyText}>{t("No reports found.")}</Text>
           </View>
         }
       />

@@ -1,18 +1,19 @@
+import { useAppSelector } from "@/redux/hooks";
 import { FontAwesome } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { colors } from "../../constants/colors";
 import { tabStyles } from "../../constants/styles";
 
 const TabLayout = () => {
   const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   const screenOptions = {
     ...tabStyles,
     tabBarStyle: {
       ...tabStyles.tabBarStyle,
-      borderTopColor: colors.borderColor,
-      backgroundColor: colors.bgColor,
+      borderTopColor: themeColors.borderColor,
+      backgroundColor: themeColors.card,
     },
   };
 

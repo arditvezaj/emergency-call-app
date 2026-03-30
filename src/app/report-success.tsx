@@ -2,6 +2,7 @@ import ViewContainer from "@/components/atoms/ViewContainer";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Alert,
   Animated,
@@ -13,6 +14,7 @@ import {
 } from "react-native";
 
 const ReportSuccess = () => {
+  const { t } = useTranslation();
   const router = useRouter();
   const pulseAnim = useRef(new Animated.Value(1)).current;
 
@@ -37,7 +39,7 @@ const ReportSuccess = () => {
 
   const callDispatchHandler = () => {
     // TODO: Call dispatch
-    Alert.alert("Call Dispatch", "Calling dispatch...");
+    Alert.alert(t("Call Dispatch"), t("Calling dispatch..."));
   };
 
   const homeHandler = () => {
@@ -56,14 +58,13 @@ const ReportSuccess = () => {
           </View>
         </View>
 
-        <Text style={styles.title}>Help is on the way</Text>
+        <Text style={styles.title}>{t("Help is on the way")}</Text>
         <Text style={styles.subtitle}>
-          Your location and emergency details have been successfully transmitted
-          to dispatch.
+          {t("Your location and emergency details have been successfully transmitted to dispatch.")}
         </Text>
 
         <View style={styles.instructionCard}>
-          <Text style={styles.instructionTitle}>What to do next:</Text>
+          <Text style={styles.instructionTitle}>{t("What to do next:")}</Text>
 
           <View style={styles.instructionRow}>
             <MaterialCommunityIcons
@@ -72,7 +73,7 @@ const ReportSuccess = () => {
               color="#007AFF"
             />
             <Text style={styles.instructionText}>
-              Move to a safe distance if you are in immediate danger.
+              {t("Move to a safe distance if you are in immediate danger.")}
             </Text>
           </View>
 
@@ -83,7 +84,7 @@ const ReportSuccess = () => {
               color="#007AFF"
             />
             <Text style={styles.instructionText}>
-              Keep your phone line open. Dispatch may call you for details.
+              {t("Keep your phone line open. Dispatch may call you for details.")}
             </Text>
           </View>
 
@@ -94,7 +95,7 @@ const ReportSuccess = () => {
               color="#007AFF"
             />
             <Text style={styles.instructionText}>
-              If in a vehicle, turn on your hazard lights.
+              {t("If in a vehicle, turn on your hazard lights.")}
             </Text>
           </View>
         </View>
@@ -107,7 +108,7 @@ const ReportSuccess = () => {
           onPress={callDispatchHandler}
         >
           <Ionicons name="call" size={20} color="#FFFFFF" />
-          <Text style={styles.callButtonText}>Call Dispatch Directly</Text>
+          <Text style={styles.callButtonText}>{t("Call Dispatch Directly")}</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -115,7 +116,7 @@ const ReportSuccess = () => {
           activeOpacity={0.8}
           onPress={homeHandler}
         >
-          <Text style={styles.homeButtonText}>Return to Home</Text>
+          <Text style={styles.homeButtonText}>{t("Return to Home")}</Text>
         </TouchableOpacity>
       </View>
     </ViewContainer>

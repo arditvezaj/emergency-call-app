@@ -3,19 +3,21 @@ import ServicesList from "@/components/organisms/ServicesList";
 import { colors } from "@/constants/colors";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 const EmergencyScreen = () => {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const handleSOS = () => router.push("/add-report");
 
   return (
     <ViewContainer>
       <View style={styles.header}>
-        <Text style={styles.title}>Emergency</Text>
+        <Text style={styles.title}>{t("Emergency")}</Text>
         <Text style={styles.subtitle}>
-          Press the SOS button to alert all emergency contacts immediately.
+          {t("Press the SOS button to alert all emergency contacts immediately.")}
         </Text>
       </View>
 
@@ -27,12 +29,12 @@ const EmergencyScreen = () => {
         >
           <View style={styles.sosInnerRing}>
             <Feather name="alert-triangle" size={30} color="#fff" />
-            <Text style={styles.sosText}>REPORT EMERGENCY</Text>
+            <Text style={styles.sosText}>{t("REPORT EMERGENCY")}</Text>
           </View>
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.sectionTitle}>Or call directly</Text>
+      <Text style={styles.sectionTitle}>{t("Or call directly")}</Text>
       <ServicesList />
     </ViewContainer>
   );

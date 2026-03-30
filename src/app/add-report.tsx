@@ -5,6 +5,7 @@ import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
@@ -19,9 +20,8 @@ import {
 } from "react-native";
 
 const ReportEmergency = () => {
-  const [locationAddress, setLocationAddress] = useState(
-    "Fetching location...",
-  );
+  const { t } = useTranslation();
+  const [locationAddress, setLocationAddress] = useState("");
   const [loadingLocation, setLoadingLocation] = useState(true);
   const [selectedType, setSelectedType] = useState<null | string>(null);
   const [details, setDetails] = useState("");
@@ -31,7 +31,7 @@ const ReportEmergency = () => {
     (async () => {
       let { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") {
-        setLocationAddress("Location permission denied");
+        setLocationAddress(t("Location permission denied"));
         setLoadingLocation(false);
         return;
       }
@@ -57,7 +57,7 @@ const ReportEmergency = () => {
           );
         }
       } catch (error) {
-        setLocationAddress("Could not determine location");
+        setLocationAddress(t("Could not determine location"));
       } finally {
         setLoadingLocation(false);
       }
@@ -66,7 +66,7 @@ const ReportEmergency = () => {
 
   const handleSendReport = () => {
     if (!selectedType) {
-      Alert.alert("Selection Required", "Please select the type of emergency.");
+      Alert.alert(t("Selection Required"), t("Please select the type of emergency."));
       return;
     }
     router.push("/report-success");
@@ -88,11 +88,11 @@ const ReportEmergency = () => {
             <TouchableOpacity style={styles.backButton} onPress={goBackHandler}>
               <Ionicons name="chevron-back" size={28} color="#1C1C1E" />
             </TouchableOpacity>
-            <Text style={styles.title}>Emergency Details</Text>
+            <Text style={styles.title}>{t("Emergency Details")}</Text>
             <View style={{ width: 28 }} />
           </View>
 
-          <Text style={styles.sectionTitle}>Current Location</Text>
+          <Text style={styles.sectionTitle}>{t("Current Location")}</Text>
           <View style={styles.locationCard}>
             <View style={styles.locationIconContainer}>
               <Ionicons name="location" size={24} color="#007AFF" />
@@ -101,20 +101,20 @@ const ReportEmergency = () => {
               {loadingLocation ? (
                 <View style={styles.locationLoadingContainer}>
                   <ActivityIndicator size="small" color="#007AFF" />
-                  <Text style={styles.locationLoadingText}>Loading...</Text>
+                  <Text style={styles.locationLoadingText}>{t("Loading...")}</Text>
                 </View>
               ) : (
                 <>
                   <Text style={styles.locationAddress}>{locationAddress}</Text>
                   <Text style={styles.locationSubtitle}>
-                    Exact GPS coordinates acquired
+                    {t("Exact GPS coordinates acquired")}
                   </Text>
                 </>
               )}
             </View>
           </View>
 
-          <Text style={styles.sectionTitle}>What is the emergency?</Text>
+          <Text style={styles.sectionTitle}>{t("What is the emergency?")}</Text>
           <View style={styles.gridContainer}>
             {emergencyTypes.map((item) => {
               const isSelected = selectedType === item.label;
@@ -149,10 +149,10 @@ const ReportEmergency = () => {
             })}
           </View>
 
-          <Text style={styles.sectionTitle}>Additional Details (Optional)</Text>
+          <Text style={styles.sectionTitle}>{t("Additional Details (Optional)")}</Text>
           <TextInput
             style={styles.textInput}
-            placeholder="E.g., Number of injured people, suspects, hazards..."
+            placeholder={t("E.g., Number of injured people, suspects, hazards...")}
             placeholderTextColor="#8E8E93"
             multiline
             numberOfLines={4}
@@ -168,7 +168,7 @@ const ReportEmergency = () => {
             activeOpacity={0.8}
             onPress={handleSendReport}
           >
-            <Text style={styles.submitButtonText}>Send Report</Text>
+            <Text style={styles.submitButtonText}>{t("Send Report")}</Text>
             <Ionicons name="send" size={20} color="#FFF" />
           </TouchableOpacity>
         </View>

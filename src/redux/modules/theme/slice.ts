@@ -16,7 +16,7 @@ export interface Theme {
 }
 export interface ThemeState {
   mode: ThemeMode;
-  colors: Theme;
+  themeColors: Theme;
   loading: boolean;
 }
 
@@ -38,7 +38,7 @@ const initialMode = (Appearance.getColorScheme() as ThemeMode) || "light";
 
 const initialState: ThemeState = {
   mode: initialMode,
-  colors: initialMode === "dark" ? colors.dark : colors.light,
+  themeColors: initialMode === "dark" ? colors.dark : colors.light,
   loading: true,
 };
 
@@ -48,19 +48,22 @@ const themeSlice = createSlice({
   reducers: {
     setThemeFromSystem: (state, action: PayloadAction<ThemeMode>) => {
       state.mode = action.payload;
-      state.colors = action.payload === "dark" ? colors.dark : colors.light;
+      state.themeColors =
+        action.payload === "dark" ? colors.dark : colors.light;
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(loadTheme.fulfilled, (state, action) => {
         state.mode = action.payload;
-        state.colors = action.payload === "dark" ? colors.dark : colors.light;
+        state.themeColors =
+          action.payload === "dark" ? colors.dark : colors.light;
         state.loading = false;
       })
       .addCase(saveTheme.fulfilled, (state, action) => {
         state.mode = action.payload;
-        state.colors = action.payload === "dark" ? colors.dark : colors.light;
+        state.themeColors =
+          action.payload === "dark" ? colors.dark : colors.light;
       });
   },
 });

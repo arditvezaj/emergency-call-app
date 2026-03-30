@@ -1,5 +1,6 @@
 import { colors } from "@/constants/colors";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import {
   Alert,
   Dimensions,
@@ -9,19 +10,21 @@ import {
   View,
 } from "react-native";
 
-const handleCall = (service: string) => {
-  Alert.alert(`Calling ${service}`, `Dialing ${service} dispatch...`);
-};
-
 const { width } = Dimensions.get("window");
 
 const ServicesList = () => {
+  const { t } = useTranslation();
+
+  const handleCall = (service: string) => {
+    Alert.alert(t("Calling {{service}}", { service }), t("Dialing {{service}} dispatch...", { service }));
+  };
+
   return (
     <View style={styles.servicesContainer}>
       <TouchableOpacity
         style={styles.serviceCard}
         activeOpacity={0.8}
-        onPress={() => handleCall("Police")}
+        onPress={() => handleCall(t("Police"))}
       >
         <View style={[styles.iconContainer, { backgroundColor: "#E8F1FF" }]}>
           <MaterialCommunityIcons
@@ -30,13 +33,13 @@ const ServicesList = () => {
             color="#007AFF"
           />
         </View>
-        <Text style={styles.serviceText}>Police</Text>
+        <Text style={styles.serviceText}>{t("Police")}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.serviceCard}
         activeOpacity={0.8}
-        onPress={() => handleCall("Ambulance")}
+        onPress={() => handleCall(t("Ambulance"))}
       >
         <View style={[styles.iconContainer, { backgroundColor: "#FFEBEA" }]}>
           <MaterialCommunityIcons
@@ -45,18 +48,18 @@ const ServicesList = () => {
             color={colors.primary}
           />
         </View>
-        <Text style={styles.serviceText}>Ambulance</Text>
+        <Text style={styles.serviceText}>{t("Ambulance")}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity
         style={styles.serviceCard}
         activeOpacity={0.8}
-        onPress={() => handleCall("Firefighters")}
+        onPress={() => handleCall(t("Firefighters"))}
       >
         <View style={[styles.iconContainer, { backgroundColor: "#FFF4E6" }]}>
           <MaterialCommunityIcons name="fire-truck" size={32} color="#FF9500" />
         </View>
-        <Text style={styles.serviceText}>Fire</Text>
+        <Text style={styles.serviceText}>{t("Fire")}</Text>
       </TouchableOpacity>
     </View>
   );

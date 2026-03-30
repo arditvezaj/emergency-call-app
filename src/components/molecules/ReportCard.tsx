@@ -1,5 +1,6 @@
 import { colors } from "@/constants/colors";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 type MaterialIconName = React.ComponentProps<
@@ -17,6 +18,7 @@ interface Report {
 }
 
 const ReportCard = ({ item }: { item: Report }) => {
+  const { t } = useTranslation();
   const isActive = item.status === "Active";
   return (
     <TouchableOpacity style={styles.card} activeOpacity={0.7}>
@@ -27,7 +29,7 @@ const ReportCard = ({ item }: { item: Report }) => {
       </View>
 
       <View style={styles.detailsContainer}>
-        <Text style={styles.reportType}>{item.type}</Text>
+        <Text style={styles.reportType}>{t(item.type)}</Text>
         <Text style={styles.reportDate}>{item.date}</Text>
         <View style={styles.locationRow}>
           <Ionicons name="location-outline" size={14} color="#8E8E93" />
@@ -50,7 +52,7 @@ const ReportCard = ({ item }: { item: Report }) => {
               isActive ? styles.statusTextActive : styles.statusTextResolved,
             ]}
           >
-            {item.status}
+            {t(item.status)}
           </Text>
         </View>
         <Ionicons

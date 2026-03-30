@@ -1,14 +1,16 @@
 import { Link, Stack } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
 const NotFoundScreen = () => {
+  const { t } = useTranslation();
   return (
     <>
-      <Stack.Screen options={{ title: "Oops!" }} />
+      <Stack.Screen options={{ title: t("Oops!") }} />
       <View style={styles.container}>
-        <Text>This screen does not exist.</Text>
+        <Text>{t("This screen does not exist.")}</Text>
         <Link href="/(tabs)" style={styles.link}>
-          <Text>Go to home screen!</Text>
+          <Text>{t("Go to home screen!")}</Text>
         </Link>
       </View>
     </>
