@@ -1,76 +1,31 @@
+import ViewContainer from "@/components/atoms/ViewContainer";
+import SettingItem from "@/components/molecules/SettingsItem";
+import { colors } from "@/constants/colors";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { saveTheme } from "@/redux/modules/theme/slice";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import { useState } from "react";
 import {
-  Platform,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
-type IconName = React.ComponentProps<typeof Ionicons>["name"];
-
-interface SettingItemProps {
-  icon: IconName;
-  color: string;
-  bgColor: string;
-  label: string;
-  value?: boolean;
-  type?: "switch";
-  onPress?: () => void;
-  isLast?: boolean;
-}
 
 const Settings = () => {
   const [notifications, setNotifications] = useState(true);
   const [locationSharing, setLocationSharing] = useState(true);
   const [darkMode, setDarkMode] = useState(false);
+  const dispatch = useAppDispatch();
+  const { mode } = useAppSelector((state) => state.theme);
 
-  const SettingItem = ({
-    icon,
-    color,
-    bgColor,
-    label,
-    value,
-    type,
-    onPress,
-    isLast,
-  }: SettingItemProps) => (
-    <TouchableOpacity
-      style={[styles.settingRow, !isLast && styles.rowBorder]}
-      onPress={onPress}
-      disabled={type === "switch"}
-      activeOpacity={0.7}
-    >
-      <View style={[styles.iconContainer, { backgroundColor: bgColor }]}>
-        <Ionicons name={icon} size={20} color={color} />
-      </View>
-      <View style={styles.textContainer}>
-        <Text style={styles.settingLabel}>{label}</Text>
-      </View>
-      {type === "switch" ? (
-        <Switch
-          value={value}
-          onValueChange={onPress}
-          trackColor={{ false: "#E5E5EA", true: "#34C759" }}
-          thumbColor={
-            Platform.OS === "ios" ? "#FFFFFF" : value ? "#FFFFFF" : "#F4F3F4"
-          }
-        />
-      ) : (
-        <Ionicons name="chevron-forward" size={20} color="#C7C7CC" />
-      )}
-    </TouchableOpacity>
-  );
+  const toggleTheme = () =>
+    dispatch(saveTheme(mode === "dark" ? "light" : "dark"));
 
   return (
-    <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Settings</Text>
-      </View>
+    <ViewContainer>
+      <Text style={styles.title}>Settings</Text>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -101,7 +56,7 @@ const Settings = () => {
           />
           <SettingItem
             icon="medical"
-            color="#FF3B30"
+            color={colors.primary}
             bgColor="#FFEBEA"
             label="Medical ID"
           />
@@ -158,32 +113,23 @@ const Settings = () => {
         </View>
 
         <TouchableOpacity style={styles.logoutCard} activeOpacity={0.8}>
-          <Ionicons name="log-out-outline" size={22} color="#FF3B30" />
+          <Ionicons name="log-out-outline" size={22} color={colors.primary} />
           <Text style={styles.logoutText}>Log Out</Text>
         </TouchableOpacity>
 
         <Text style={styles.versionText}>App Version 2.4.0</Text>
       </ScrollView>
-    </SafeAreaView>
+    </ViewContainer>
   );
 };
 
 export default Settings;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8F9FA",
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 20,
-    marginTop: 10,
-    marginBottom: 20,
-  },
   title: {
+    marginTop: 10,
+    marginBottom: 25,
+    textAlign: "center",
     fontSize: 20,
     fontWeight: "700",
     color: "#1C1C1E",
@@ -242,7 +188,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   sectionTitle: {
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: "600",
     color: "#8E8E93",
     marginBottom: 10,
@@ -259,31 +205,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
     shadowRadius: 8,
     elevation: 2,
-  },
-  settingRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingVertical: 14,
-  },
-  rowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: "#F2F2F7",
-  },
-  iconContainer: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 16,
-  },
-  textContainer: {
-    flex: 1,
-  },
-  settingLabel: {
-    fontSize: 16,
-    fontWeight: "500",
-    color: "#1C1C1E",
   },
   logoutCard: {
     flexDirection: "row",
@@ -302,7 +223,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   logoutText: {
-    color: "#FF3B30",
+    color: colors.primary,
     fontSize: 16,
     fontWeight: "700",
     marginLeft: 8,

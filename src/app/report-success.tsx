@@ -1,6 +1,7 @@
+import ViewContainer from "@/components/atoms/ViewContainer";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React, { useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import {
   Alert,
   Animated,
@@ -10,7 +11,6 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 const ReportSuccess = () => {
   const router = useRouter();
@@ -45,7 +45,7 @@ const ReportSuccess = () => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <ViewContainer>
       <View style={styles.content}>
         <View style={styles.iconWrapper}>
           <Animated.View
@@ -118,17 +118,13 @@ const ReportSuccess = () => {
           <Text style={styles.homeButtonText}>Return to Home</Text>
         </TouchableOpacity>
       </View>
-    </SafeAreaView>
+    </ViewContainer>
   );
 };
 
 export default ReportSuccess;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8F9FA",
-  },
   content: {
     flex: 1,
     alignItems: "center",

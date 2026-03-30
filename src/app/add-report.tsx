@@ -1,7 +1,10 @@
+import ViewContainer from "@/components/atoms/ViewContainer";
+import { colors } from "@/constants/colors";
+import { emergencyTypes } from "@/constants/emergencyTypes";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import { useRouter } from "expo-router";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -14,25 +17,8 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
-type IconName = React.ComponentProps<typeof MaterialCommunityIcons>["name"];
-
-const accidentTypes: {
-  id: string;
-  label: string;
-  icon: IconName;
-  color: string;
-}[] = [
-  { id: "crash", label: "Car Crash", icon: "car-emergency", color: "#FF9500" },
-  { id: "medical", label: "Medical", icon: "medical-bag", color: "#FF3B30" },
-  { id: "fire", label: "Fire", icon: "fire", color: "#FF453A" },
-  { id: "violence", label: "Violence", icon: "run-fast", color: "#5E5CE6" },
-  { id: "rescue", label: "Rescue", icon: "lifebuoy", color: "#34C759" },
-  { id: "other", label: "Other", icon: "alert-circle", color: "#8E8E93" },
-];
-
-const ReportAccident = () => {
+const ReportEmergency = () => {
   const [locationAddress, setLocationAddress] = useState(
     "Fetching location...",
   );
@@ -86,12 +72,10 @@ const ReportAccident = () => {
     router.push("/report-success");
   };
 
-  const goBackHandler = () => {
-    router.back();
-  };
+  const goBackHandler = () => router.back();
 
   return (
-    <SafeAreaView style={styles.container}>
+    <ViewContainer>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
@@ -132,7 +116,7 @@ const ReportAccident = () => {
 
           <Text style={styles.sectionTitle}>What is the emergency?</Text>
           <View style={styles.gridContainer}>
-            {accidentTypes.map((item) => {
+            {emergencyTypes.map((item) => {
               const isSelected = selectedType === item.label;
               return (
                 <TouchableOpacity
@@ -184,27 +168,18 @@ const ReportAccident = () => {
             activeOpacity={0.8}
             onPress={handleSendReport}
           >
-            <Text style={styles.submitButtonText}>Send Emergency Report</Text>
-            <Ionicons
-              name="send"
-              size={20}
-              color="#FFF"
-              style={{ marginLeft: 8 }}
-            />
+            <Text style={styles.submitButtonText}>Send Report</Text>
+            <Ionicons name="send" size={20} color="#FFF" />
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </ViewContainer>
   );
 };
 
-export default ReportAccident;
+export default ReportEmergency;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8F9FA",
-  },
   scrollContainer: {
     padding: 20,
     paddingBottom: 40,
@@ -329,12 +304,13 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     flexDirection: "row",
-    backgroundColor: "#FF3B30",
+    backgroundColor: colors.primary,
     paddingVertical: 18,
     borderRadius: 16,
     justifyContent: "center",
     alignItems: "center",
-    shadowColor: "#FF3B30",
+    gap: 10,
+    shadowColor: colors.primary,
     shadowOffset: { width: 0, height: 6 },
     shadowOpacity: 0.4,
     shadowRadius: 12,

@@ -2,7 +2,7 @@ import HapticTab from "@/components/ui/HapticTab";
 import { colors } from "./colors";
 
 export const tabStyles = {
-  tabBarActiveTintColor: colors.primaryColor,
+  tabBarActiveTintColor: colors.primary,
   headerShown: false,
   tabBarButton: HapticTab,
   tabBarStyle: {
