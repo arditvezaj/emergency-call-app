@@ -1,11 +1,8 @@
 import { colors } from "@/constants/colors";
+import { MaterialIconType } from "@/constants/types";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-
-type MaterialIconName = React.ComponentProps<
-  typeof MaterialCommunityIcons
->["name"];
 
 interface Report {
   id: string;
@@ -13,7 +10,7 @@ interface Report {
   date: string;
   location: string;
   status: string;
-  icon: MaterialIconName;
+  icon: MaterialIconType;
   color: string;
 }
 

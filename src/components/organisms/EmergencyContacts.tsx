@@ -1,28 +1,40 @@
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-    FlatList,
-    KeyboardAvoidingView,
-    Modal,
-    Platform,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  FlatList,
+  KeyboardAvoidingView,
+  Modal,
+  Platform,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import ContactCard from "../atoms/ContactCard";
+import AddContact from "../molecules/AddContact";
 
-export default function EmergencyContactsModal({ visible, onClose }: any) {
+interface EmergencyContactsModalProps {
+  visible: boolean;
+  onClose: () => void;
+}
+
+interface ContactCardProps {
+  id: string;
+  name: string;
+  relation: string;
+  phone: string;
+}
+
+const EmergencyContactsModal = ({
+  visible,
+  onClose,
+}: EmergencyContactsModalProps) => {
   const [isAdding, setIsAdding] = useState(false);
-
-  // Form State
   const [newName, setNewName] = useState("");
   const [newPhone, setNewPhone] = useState("");
   const [newRelation, setNewRelation] = useState("");
-
-  // Mock data
   const [contacts, setContacts] = useState([
     {
       id: "1",
@@ -37,40 +49,10 @@ export default function EmergencyContactsModal({ visible, onClose }: any) {
       phone: "+1 (555) 234-5678",
     },
   ]);
+  const { t } = useTranslation();
 
-  const handleAddContact = () => {
-    if (newName && newPhone) {
-      const newContact = {
-        id: Date.now().toString(),
-        name: newName,
-        phone: newPhone,
-        relation: newRelation,
-      };
-      setContacts([newContact, ...contacts]);
-      // Reset form
-      setNewName("");
-      setNewPhone("");
-      setNewRelation("");
-      setIsAdding(false);
-    }
-  };
-
-  const renderContactCard = ({ item }: any) => (
-    <View style={styles.card}>
-      <View style={styles.contactHeader}>
-        <View style={styles.avatarContainer}>
-          <Text style={styles.avatarText}>{item.name.charAt(0)}</Text>
-        </View>
-        <View style={styles.infoContainer}>
-          <Text style={styles.contactName}>{item.name}</Text>
-          <Text style={styles.relationText}>{item.relation}</Text>
-          <Text style={styles.phoneText}>{item.phone}</Text>
-        </View>
-        <TouchableOpacity style={styles.callButton}>
-          <Ionicons name="call" size={20} color="#FFFFFF" />
-        </TouchableOpacity>
-      </View>
-    </View>
+  const renderItem = ({ item }: { item: ContactCardProps }) => (
+    <ContactCard item={item} />
   );
 
   const closeModalHandler = () => {
@@ -89,12 +71,11 @@ export default function EmergencyContactsModal({ visible, onClose }: any) {
       onRequestClose={closeModalHandler}
     >
       <SafeAreaView style={styles.modalContainer}>
-        {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerTitleContainer}>
             <Ionicons name="people" size={20} color="#000" />
             <Text style={styles.headerTitle}>
-              {isAdding ? "New Contact" : "Emergency Contacts"}
+              {t(isAdding ? "New Contact" : "Emergency Contacts")}
             </Text>
           </View>
           <TouchableOpacity
@@ -103,7 +84,9 @@ export default function EmergencyContactsModal({ visible, onClose }: any) {
             }
             style={styles.closeButton}
           >
-            <Text style={styles.closeText}>{isAdding ? "Back" : "Close"}</Text>
+            <Text style={styles.closeText}>
+              {t(isAdding ? "Back" : "Close")}
+            </Text>
           </TouchableOpacity>
         </View>
 
@@ -113,7 +96,6 @@ export default function EmergencyContactsModal({ visible, onClose }: any) {
         >
           {!isAdding ? (
             <>
-              {/* List View */}
               <TouchableOpacity
                 style={styles.addContactBar}
                 onPress={() => setIsAdding(true)}
@@ -121,83 +103,38 @@ export default function EmergencyContactsModal({ visible, onClose }: any) {
                 <View style={styles.addIconContainer}>
                   <Ionicons name="add" size={24} color="#007AFF" />
                 </View>
-                <Text style={styles.addContactText}>Add New Contact</Text>
+                <Text style={styles.addContactText}>
+                  {t("Add New Contact")}
+                </Text>
               </TouchableOpacity>
 
               <FlatList
                 data={contacts}
                 keyExtractor={(item) => item.id}
-                renderItem={renderContactCard}
+                renderItem={renderItem}
                 contentContainerStyle={styles.listContent}
               />
             </>
           ) : (
-            /* Add Contact Form View */
-            <ScrollView contentContainerStyle={styles.formContainer}>
-              <Text style={styles.sectionTitle}>Contact Details</Text>
-              <View style={styles.inputCard}>
-                <View style={styles.inputRow}>
-                  <Ionicons
-                    name="person-outline"
-                    size={20}
-                    color="#8E8E93"
-                    style={styles.inputIcon}
-                  />
-                  <TextInput
-                    style={styles.textInput}
-                    placeholder="Full Name"
-                    value={newName}
-                    onChangeText={setNewName}
-                  />
-                </View>
-                <View style={styles.inputRow}>
-                  <Ionicons
-                    name="call-outline"
-                    size={20}
-                    color="#8E8E93"
-                    style={styles.inputIcon}
-                  />
-                  <TextInput
-                    style={styles.textInput}
-                    placeholder="Phone Number"
-                    keyboardType="phone-pad"
-                    value={newPhone}
-                    onChangeText={setNewPhone}
-                  />
-                </View>
-                <View style={[styles.inputRow, { borderBottomWidth: 0 }]}>
-                  <Ionicons
-                    name="heart-outline"
-                    size={20}
-                    color="#8E8E93"
-                    style={styles.inputIcon}
-                  />
-                  <TextInput
-                    style={styles.textInput}
-                    placeholder="Relationship (e.g. Spouse, Doctor)"
-                    value={newRelation}
-                    onChangeText={setNewRelation}
-                  />
-                </View>
-              </View>
-
-              <TouchableOpacity
-                style={[
-                  styles.saveButton,
-                  (!newName || !newPhone) && styles.saveButtonDisabled,
-                ]}
-                onPress={handleAddContact}
-                disabled={!newName || !newPhone}
-              >
-                <Text style={styles.saveButtonText}>Save Contact</Text>
-              </TouchableOpacity>
-            </ScrollView>
+            <AddContact
+              newName={newName}
+              setNewName={setNewName}
+              newPhone={newPhone}
+              setNewPhone={setNewPhone}
+              newRelation={newRelation}
+              setNewRelation={setNewRelation}
+              contacts={contacts}
+              setContacts={setContacts}
+              setIsAdding={setIsAdding}
+            />
           )}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </Modal>
   );
-}
+};
+
+export default EmergencyContactsModal;
 
 const styles = StyleSheet.create({
   modalContainer: { flex: 1, backgroundColor: "#F8F9FA" },
@@ -228,7 +165,6 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#007AFF",
   },
-  // List Styles
   addContactBar: {
     flexDirection: "row",
     alignItems: "center",
@@ -252,79 +188,4 @@ const styles = StyleSheet.create({
   },
   addContactText: { fontSize: 16, fontWeight: "600", color: "#007AFF" },
   listContent: { paddingHorizontal: 20 },
-  card: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-    elevation: 2,
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    shadowColor: "#000",
-  },
-  contactHeader: { flexDirection: "row", alignItems: "center" },
-  avatarContainer: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: "#F2F2F7",
-    justifyContent: "center",
-    alignItems: "center",
-    marginRight: 12,
-  },
-  avatarText: { fontWeight: "700", color: "#8E8E93" },
-  infoContainer: { flex: 1 },
-  contactName: { fontSize: 16, fontWeight: "700", color: "#1C1C1E" },
-  relationText: { fontSize: 13, color: "#8E8E93" },
-  phoneText: { fontSize: 13, color: "#007AFF", marginTop: 2 },
-  callButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: "#34C759",
-    justifyContent: "center",
-    alignItems: "center",
-  },
-
-  // Form Styles
-  formContainer: { paddingHorizontal: 20, paddingVertical: 40 },
-  sectionTitle: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#8E8E93",
-    marginBottom: 10,
-    textTransform: "uppercase",
-  },
-  inputCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    elevation: 2,
-    shadowOpacity: 0.05,
-  },
-  inputRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderBottomWidth: 1,
-    borderBottomColor: "#F2F2F7",
-    height: 60,
-    width: "100%",
-  },
-  inputIcon: { marginRight: 12 },
-  textInput: { flex: 1, fontSize: 16, color: "#1C1C1E" },
-  saveButton: {
-    backgroundColor: "#007AFF",
-    paddingVertical: 15,
-    borderRadius: 16,
-    alignItems: "center",
-    marginTop: 30,
-    shadowColor: "#007AFF",
-    shadowOpacity: 0.08,
-    shadowRadius: 10,
-    elevation: 2,
-    shadowOffset: { width: 0, height: 2 },
-  },
-  saveButtonDisabled: { backgroundColor: "#B0D0FF" },
-  saveButtonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
 });

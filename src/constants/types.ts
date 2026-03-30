@@ -1,7 +1,8 @@
-import { Control, Path } from "react-hook-form";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Control, FieldValues, Path } from "react-hook-form";
 
 export type ControlledInputProps<T extends Record<string, string | number>> = {
-  control: Control<any>;
+  control: Control<FieldValues>;
   name: Path<T>;
   label: string;
   placeholder?: string;
@@ -60,3 +61,9 @@ export type ControlledInputProps<T extends Record<string, string | number>> = {
   togglePassword?: () => void;
   multiline?: boolean;
 };
+
+export type MaterialIconType = React.ComponentProps<
+  typeof MaterialCommunityIcons
+>["name"];
+
+export type IoniconsIconType = React.ComponentProps<typeof Ionicons>["name"];

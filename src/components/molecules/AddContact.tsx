@@ -1,0 +1,164 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
+import {
+    ScrollView,
+    StyleSheet,
+    Text,
+    TextInput,
+    TouchableOpacity,
+    View,
+} from "react-native";
+
+interface ContactCardProps {
+  id: string;
+  name: string;
+  relation: string;
+  phone: string;
+}
+
+interface AddContactProps {
+  newName: string;
+  setNewName: React.Dispatch<React.SetStateAction<string>>;
+  newPhone: string;
+  setNewPhone: React.Dispatch<React.SetStateAction<string>>;
+  newRelation: string;
+  setNewRelation: React.Dispatch<React.SetStateAction<string>>;
+  contacts: ContactCardProps[];
+  setContacts: React.Dispatch<React.SetStateAction<ContactCardProps[]>>;
+  setIsAdding: React.Dispatch<React.SetStateAction<boolean>>;
+}
+
+const AddContact = ({
+  newName,
+  setNewName,
+  newPhone,
+  setNewPhone,
+  newRelation,
+  setNewRelation,
+  contacts,
+  setContacts,
+  setIsAdding,
+}: AddContactProps) => {
+  const { t } = useTranslation();
+
+  const handleAddContact = () => {
+    if (newName && newPhone) {
+      const newContact = {
+        id: Date.now().toString(),
+        name: newName,
+        phone: newPhone,
+        relation: newRelation,
+      };
+      setContacts([newContact, ...contacts]);
+      setNewName("");
+      setNewPhone("");
+      setNewRelation("");
+      setIsAdding(false);
+    }
+  };
+  return (
+    <ScrollView contentContainerStyle={styles.formContainer}>
+      <Text style={styles.sectionTitle}>{t("Contact Details")}</Text>
+      <View style={styles.inputCard}>
+        <View style={styles.inputRow}>
+          <Ionicons
+            name="person-outline"
+            size={20}
+            color="#8E8E93"
+            style={styles.inputIcon}
+          />
+          <TextInput
+            style={styles.textInput}
+            placeholder={t("Full Name")}
+            value={newName}
+            onChangeText={setNewName}
+          />
+        </View>
+        <View style={styles.inputRow}>
+          <Ionicons
+            name="call-outline"
+            size={20}
+            color="#8E8E93"
+            style={styles.inputIcon}
+          />
+          <TextInput
+            style={styles.textInput}
+            placeholder={t("Phone Number")}
+            keyboardType="phone-pad"
+            value={newPhone}
+            onChangeText={setNewPhone}
+          />
+        </View>
+        <View style={[styles.inputRow, { borderBottomWidth: 0 }]}>
+          <Ionicons
+            name="heart-outline"
+            size={20}
+            color="#8E8E93"
+            style={styles.inputIcon}
+          />
+          <TextInput
+            style={styles.textInput}
+            placeholder={t("Relationship (e.g. Spouse, Doctor)")}
+            value={newRelation}
+            onChangeText={setNewRelation}
+          />
+        </View>
+      </View>
+
+      <TouchableOpacity
+        style={[
+          styles.saveButton,
+          (!newName || !newPhone) && styles.saveButtonDisabled,
+        ]}
+        onPress={handleAddContact}
+        disabled={!newName || !newPhone}
+      >
+        <Text style={styles.saveButtonText}>{t("Save Contact")}</Text>
+      </TouchableOpacity>
+    </ScrollView>
+  );
+};
+
+export default AddContact;
+
+const styles = StyleSheet.create({
+  formContainer: { paddingHorizontal: 20, paddingVertical: 40 },
+  sectionTitle: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#8E8E93",
+    marginBottom: 10,
+    textTransform: "uppercase",
+  },
+  inputCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    elevation: 2,
+    shadowOpacity: 0.05,
+  },
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F2F2F7",
+    height: 60,
+    width: "100%",
+  },
+  inputIcon: { marginRight: 12 },
+  textInput: { flex: 1, fontSize: 16, color: "#1C1C1E" },
+  saveButton: {
+    backgroundColor: "#007AFF",
+    paddingVertical: 15,
+    borderRadius: 16,
+    alignItems: "center",
+    marginTop: 30,
+    shadowColor: "#007AFF",
+    shadowOpacity: 0.08,
+    shadowRadius: 10,
+    elevation: 2,
+    shadowOffset: { width: 0, height: 2 },
+  },
+  saveButtonDisabled: { backgroundColor: "#B0D0FF" },
+  saveButtonText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
+});

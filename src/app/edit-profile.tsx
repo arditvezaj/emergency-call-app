@@ -3,11 +3,17 @@ import ControlledInput from "@/components/form/ControlledInput";
 import FilesModal from "@/components/form/FilesModal";
 import MultiSelectComponent from "@/components/form/MultiSelectDropdown";
 import { colors } from "@/constants/colors";
+import {
+  allergyTypes,
+  bloodTypes,
+  conditionTypes,
+} from "@/constants/emergencyTypes";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
 import React, { useState } from "react";
-import { useForm } from "react-hook-form";
+import { FieldValues, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import {
   Alert,
   Image,
@@ -21,45 +27,6 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-const BLOOD_TYPES = [
-  { id: "O+", title: "O+" },
-  { id: "O-", title: "O-" },
-  { id: "A+", title: "A+" },
-  { id: "A-", title: "A-" },
-  { id: "B+", title: "B+" },
-  { id: "B-", title: "B-" },
-  { id: "AB+", title: "AB+" },
-  { id: "AB-", title: "AB-" },
-  { id: "Unknown", title: "Unknown" },
-];
-
-const ALLERGY_OPTIONS = [
-  { id: "Penicillin", title: "Penicillin" },
-  { id: "Aspirin", title: "Aspirin" },
-  { id: "Latex", title: "Latex" },
-  { id: "Nuts", title: "Nuts" },
-  { id: "Shellfish", title: "Shellfish" },
-  { id: "Dairy", title: "Dairy" },
-  { id: "Eggs", title: "Eggs" },
-  { id: "Soy", title: "Soy" },
-  { id: "Wheat", title: "Wheat" },
-  { id: "Pollen", title: "Pollen" },
-  { id: "Bee Stings", title: "Bee Stings" },
-  { id: "None", title: "None" },
-];
-
-const CONDITION_OPTIONS = [
-  { id: "Asthma", title: "Asthma" },
-  { id: "Diabetes", title: "Diabetes" },
-  { id: "Heart Disease", title: "Heart Disease" },
-  { id: "Epilepsy", title: "Epilepsy" },
-  { id: "Hypertension", title: "Hypertension" },
-  { id: "Celiac Disease", title: "Celiac Disease" },
-  { id: "Arthritis", title: "Arthritis" },
-  { id: "Thyroid Disorder", title: "Thyroid Disorder" },
-  { id: "None", title: "None" },
-];
-
 const EditProfile = () => {
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [showFilesModal, setShowFilesModal] = useState(false);
@@ -67,8 +34,9 @@ const EditProfile = () => {
   const [allergies, setAllergies] = useState<string[]>(["Penicillin"]);
   const [conditions, setConditions] = useState<string[]>(["Asthma"]);
   const router = useRouter();
+  const { t } = useTranslation();
 
-  const { control, handleSubmit } = useForm<any>({
+  const { control, handleSubmit } = useForm<FieldValues>({
     defaultValues: {
       name: "John Doe",
       phone: "+1 (555) 123-4567",
@@ -107,7 +75,7 @@ const EditProfile = () => {
     }
   };
 
-  const onSubmit = (data: any) => {
+  const onSubmit = (data: FieldValues) => {
     const profile = { ...data, bloodType, allergies, conditions, photoUri };
     console.log("Saved profile:", profile);
     Alert.alert(
@@ -126,17 +94,16 @@ const EditProfile = () => {
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
       >
-        {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity style={styles.headerButton} onPress={backHandler}>
             <Ionicons name="chevron-back" size={28} color="#1C1C1E" />
           </TouchableOpacity>
-          <Text style={styles.title}>Edit Profile</Text>
+          <Text style={styles.title}>{t("Edit Profile")}</Text>
           <TouchableOpacity
             style={styles.headerButton}
             onPress={handleSubmit(onSubmit)}
           >
-            <Text style={styles.saveText}>Save</Text>
+            <Text style={styles.saveText}>{t("Save")}</Text>
           </TouchableOpacity>
         </View>
 
@@ -144,7 +111,6 @@ const EditProfile = () => {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          {/* Avatar Editor */}
           <View style={styles.avatarSection}>
             <TouchableOpacity
               style={styles.profileAvatar}
@@ -161,12 +127,11 @@ const EditProfile = () => {
               </View>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => setShowFilesModal(true)}>
-              <Text style={styles.changePhotoText}>Change Photo</Text>
+              <Text style={styles.changePhotoText}>{t("Change Photo")}</Text>
             </TouchableOpacity>
           </View>
 
-          {/* Personal Info Card */}
-          <Text style={styles.sectionTitle}>Personal Information</Text>
+          <Text style={styles.sectionTitle}>{t("Personal Information")}</Text>
           <View style={styles.card}>
             <ControlledInput
               control={control}
@@ -192,13 +157,13 @@ const EditProfile = () => {
             />
           </View>
 
-          {/* Medical Info Card */}
           <Text style={styles.sectionTitle}>
-            Medical ID (Shared with responders)
+            {t("Medical ID")} {t("Shared with responders")}
           </Text>
+
           <View style={styles.card}>
             <MultiSelectComponent
-              data={BLOOD_TYPES}
+              data={bloodTypes}
               value={bloodType}
               onChange={setBloodType}
               label="Blood Type"
@@ -207,7 +172,7 @@ const EditProfile = () => {
               multiple={false}
             />
             <MultiSelectComponent
-              data={ALLERGY_OPTIONS}
+              data={allergyTypes}
               value={allergies}
               onChange={setAllergies}
               label="Allergies"
@@ -223,7 +188,7 @@ const EditProfile = () => {
               returnKeyType="next"
             />
             <MultiSelectComponent
-              data={CONDITION_OPTIONS}
+              data={conditionTypes}
               value={conditions}
               onChange={setConditions}
               label="Conditions"

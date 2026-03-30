@@ -1,17 +1,16 @@
+import { IoniconsIconType } from "@/constants/types";
 import { Ionicons } from "@expo/vector-icons";
 import {
-    Platform,
-    StyleSheet,
-    Switch,
-    Text,
-    TouchableOpacity,
-    View,
+  Platform,
+  StyleSheet,
+  Switch,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
-type IconName = React.ComponentProps<typeof Ionicons>["name"];
-
 interface SettingItemProps {
-  icon: IconName;
+  icon: IoniconsIconType;
   color: string;
   bgColor: string;
   label: string;

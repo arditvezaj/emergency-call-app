@@ -2,17 +2,31 @@ import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import {
-    Modal,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Modal,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import MedicalIDRow from "../atoms/MedicalIDRow";
 
-export default function MedicalIdModal({ visible, onClose }: any) {
+interface MedicalIdModalProps {
+  visible: boolean;
+  onClose: () => void;
+}
+
+interface DataRowProps {
+  label: string;
+  value: string;
+  isCritical?: boolean;
+  isLast?: boolean;
+}
+
+const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
   const { t } = useTranslation();
+
   const medicalData = {
     name: "John Doe",
     dob: "January 15, 1992 (34)",
@@ -30,32 +44,21 @@ export default function MedicalIdModal({ visible, onClose }: any) {
     },
   };
 
-  // Reusable component for data rows inside the cards
-  const DataRow = ({ label, value, isCritical, isLast }: any) => (
-    <View style={[styles.dataRow, !isLast && styles.rowBorder]}>
-      <Text style={styles.dataLabel}>{label}</Text>
-      <Text style={[styles.dataValue, isCritical && styles.criticalValue]}>
-        {value}
-      </Text>
-    </View>
-  );
-
   return (
     <Modal
       visible={visible}
       animationType="slide"
-      presentationStyle="pageSheet" // Gives a native bottom-sheet look on iOS
+      presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
       <SafeAreaView style={styles.modalContainer}>
-        {/* Header */}
         <View style={styles.header}>
           <View style={styles.headerTitleContainer}>
             <Ionicons name="medical" size={22} color="#000" />
             <Text style={styles.headerTitle}>{t("Medical ID")}</Text>
           </View>
           <TouchableOpacity style={styles.closeButton} onPress={onClose}>
-            <Text style={styles.closeText}>Close</Text>
+            <Text style={styles.closeText}>{t("Close")}</Text>
           </TouchableOpacity>
         </View>
 
@@ -63,47 +66,50 @@ export default function MedicalIdModal({ visible, onClose }: any) {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
         >
-          {/* Profile Summary */}
           <View style={styles.profileSection}>
             <View style={styles.avatar}>
-              <Text style={styles.avatarText}>JD</Text>
+              <Text style={styles.avatarText}>
+                {medicalData.name.charAt(0) +
+                  medicalData.name.split(" ")[1].charAt(0)}
+              </Text>
             </View>
             <Text style={styles.profileName}>{medicalData.name}</Text>
             <Text style={styles.profileDob}>{medicalData.dob}</Text>
           </View>
 
-          {/* Critical Health Information */}
-          <Text style={styles.sectionTitle}>Medical Conditions</Text>
+          <Text style={styles.sectionTitle}>{t("Medical Conditions")}</Text>
           <View style={styles.card}>
-            <DataRow label="Conditions" value={medicalData.conditions} />
-            <DataRow
+            <MedicalIDRow label="Conditions" value={medicalData.conditions} />
+            <MedicalIDRow
               label="Allergies"
               value={medicalData.allergies}
               isCritical={true}
             />
-            <DataRow
+            <MedicalIDRow
               label="Medications"
               value={medicalData.medications}
               isLast={true}
             />
           </View>
 
-          {/* Physical Details */}
-          <Text style={styles.sectionTitle}>Physical Details</Text>
+          <Text style={styles.sectionTitle}>{t("Physical Details")}</Text>
           <View style={styles.card}>
-            <DataRow
+            <MedicalIDRow
               label="Blood Type"
               value={medicalData.bloodType}
               isCritical={true}
             />
-            <DataRow label="Weight" value={medicalData.weight} />
-            <DataRow label="Height" value={medicalData.height} isLast={true} />
+            <MedicalIDRow label="Weight" value={medicalData.weight} />
+            <MedicalIDRow
+              label="Height"
+              value={medicalData.height}
+              isLast={true}
+            />
           </View>
 
-          {/* Other Info */}
-          <Text style={styles.sectionTitle}>Other</Text>
+          <Text style={styles.sectionTitle}>{t("Other")}</Text>
           <View style={styles.card}>
-            <DataRow
+            <MedicalIDRow
               label="Organ Donor"
               value={medicalData.organDonor}
               isLast={true}
@@ -113,7 +119,9 @@ export default function MedicalIdModal({ visible, onClose }: any) {
       </SafeAreaView>
     </Modal>
   );
-}
+};
+
+export default MedicalIdModal;
 
 const styles = StyleSheet.create({
   modalContainer: {
@@ -200,37 +208,11 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 2,
   },
-  dataRow: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: 14,
-  },
-  rowBorder: {
-    borderBottomWidth: 1,
-    borderBottomColor: "#F2F2F7",
-  },
-  dataLabel: {
-    fontSize: 16,
-    fontWeight: "500",
-    color: "#1C1C1E",
-    width: "35%", // Ensures labels align perfectly across rows
-  },
-  dataValue: {
-    fontSize: 16,
-    color: "#8E8E93",
-    flex: 1,
-    textAlign: "right",
-  },
-  criticalValue: {
-    color: "#FF3B30",
-    fontWeight: "600",
-  },
   callButton: {
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "#34C759", // Green for calling
+    backgroundColor: "#34C759",
     justifyContent: "center",
     alignItems: "center",
     shadowColor: "#34C759",

@@ -1,14 +1,11 @@
 import ViewContainer from "@/components/atoms/ViewContainer";
 import ReportCard from "@/components/molecules/ReportCard";
 import { colors } from "@/constants/colors";
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { MaterialIconType } from "@/constants/types";
+import { Ionicons } from "@expo/vector-icons";
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, StyleSheet, Text, View } from "react-native";
-
-type MaterialIconName = React.ComponentProps<
-  typeof MaterialCommunityIcons
->["name"];
 
 interface Report {
   id: string;
@@ -16,7 +13,7 @@ interface Report {
   date: string;
   location: string;
   status: string;
-  icon: MaterialIconName;
+  icon: MaterialIconType;
   color: string;
 }
 

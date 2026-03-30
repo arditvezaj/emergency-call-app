@@ -38,7 +38,6 @@ const ReportSuccess = () => {
   }, [pulseAnim]);
 
   const callDispatchHandler = () => {
-    // TODO: Call dispatch
     Alert.alert(t("Call Dispatch"), t("Calling dispatch..."));
   };
 
@@ -60,7 +59,9 @@ const ReportSuccess = () => {
 
         <Text style={styles.title}>{t("Help is on the way")}</Text>
         <Text style={styles.subtitle}>
-          {t("Your location and emergency details have been successfully transmitted to dispatch.")}
+          {t(
+            "Your location and emergency details have been successfully transmitted to dispatch.",
+          )}
         </Text>
 
         <View style={styles.instructionCard}>
@@ -84,7 +85,9 @@ const ReportSuccess = () => {
               color="#007AFF"
             />
             <Text style={styles.instructionText}>
-              {t("Keep your phone line open. Dispatch may call you for details.")}
+              {t(
+                "Keep your phone line open. Dispatch may call you for details.",
+              )}
             </Text>
           </View>
 
@@ -108,7 +111,9 @@ const ReportSuccess = () => {
           onPress={callDispatchHandler}
         >
           <Ionicons name="call" size={20} color="#FFFFFF" />
-          <Text style={styles.callButtonText}>{t("Call Dispatch Directly")}</Text>
+          <Text style={styles.callButtonText}>
+            {t("Call Dispatch Directly")}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -144,13 +149,13 @@ const styles = StyleSheet.create({
     width: 140,
     height: 140,
     borderRadius: 70,
-    backgroundColor: "rgba(52, 199, 89, 0.2)", // Light green pulse
+    backgroundColor: "rgba(52, 199, 89, 0.2)",
   },
   iconContainer: {
     width: 90,
     height: 90,
     borderRadius: 45,
-    backgroundColor: "#34C759", // Solid green
+    backgroundColor: "#34C759",
     justifyContent: "center",
     alignItems: "center",
     shadowColor: "#34C759",
@@ -210,7 +215,7 @@ const styles = StyleSheet.create({
   },
   callButton: {
     flexDirection: "row",
-    backgroundColor: "#007AFF", // Blue for secondary emergency action
+    backgroundColor: "#007AFF",
     paddingVertical: 18,
     borderRadius: 16,
     justifyContent: "center",

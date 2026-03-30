@@ -1,17 +1,29 @@
+import { IoniconsIconType } from "@/constants/types";
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function HelpCenterScreen() {
-  const categories: any = [
+interface CategoryProps {
+  id: string;
+  title: string;
+  icon: IoniconsIconType;
+  color: string;
+  bgColor: string;
+}
+
+const HelpCenter = () => {
+  const { t } = useTranslation();
+
+  const categories: CategoryProps[] = [
     {
       id: "1",
       title: "Getting Started",
@@ -48,7 +60,7 @@ export default function HelpCenterScreen() {
         <TouchableOpacity style={styles.backButton}>
           <Ionicons name="chevron-back" size={28} color="#1C1C1E" />
         </TouchableOpacity>
-        <Text style={styles.title}>Help Center</Text>
+        <Text style={styles.title}>{t("Help Center")}</Text>
         <View style={{ width: 28 }} />
       </View>
 
@@ -56,7 +68,6 @@ export default function HelpCenterScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Search Bar */}
         <View style={styles.searchContainer}>
           <Ionicons name="search" size={20} color="#8E8E93" />
           <TextInput
@@ -66,21 +77,21 @@ export default function HelpCenterScreen() {
           />
         </View>
 
-        <Text style={styles.sectionTitle}>Categories</Text>
+        <Text style={styles.sectionTitle}>{t("Categories")}</Text>
         <View style={styles.grid}>
-          {categories.map((cat: any) => (
+          {categories.map((cat) => (
             <TouchableOpacity key={cat.id} style={styles.categoryCard}>
               <View
                 style={[styles.iconContainer, { backgroundColor: cat.bgColor }]}
               >
                 <Ionicons name={cat.icon} size={24} color={cat.color} />
               </View>
-              <Text style={styles.categoryTitle}>{cat.title}</Text>
+              <Text style={styles.categoryTitle}>{t(cat.title)}</Text>
             </TouchableOpacity>
           ))}
         </View>
 
-        <Text style={styles.sectionTitle}>Popular Questions</Text>
+        <Text style={styles.sectionTitle}>{t("Popular Questions")}</Text>
         <View style={styles.card}>
           {[
             "How do I add a contact?",
@@ -91,7 +102,7 @@ export default function HelpCenterScreen() {
               key={i}
               style={[styles.faqRow, i !== 2 && styles.rowBorder]}
             >
-              <Text style={styles.faqText}>{q}</Text>
+              <Text style={styles.faqText}>{t(q)}</Text>
               <Ionicons name="chevron-forward" size={18} color="#C7C7CC" />
             </TouchableOpacity>
           ))}
@@ -99,12 +110,11 @@ export default function HelpCenterScreen() {
       </ScrollView>
     </SafeAreaView>
   );
-}
+};
+
+export default HelpCenter;
 
 const styles = StyleSheet.create({
-  backButton: {
-    padding: 5,
-  },
   container: { flex: 1, backgroundColor: "#F8F9FA" },
   header: {
     flexDirection: "row",
@@ -114,6 +124,9 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
   },
   title: { fontSize: 20, fontWeight: "700", color: "#1C1C1E" },
+  backButton: {
+    padding: 5,
+  },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   sectionTitle: {
     fontSize: 14,

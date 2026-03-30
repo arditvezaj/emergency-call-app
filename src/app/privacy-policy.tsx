@@ -1,22 +1,25 @@
 import { Ionicons } from "@expo/vector-icons";
 import React from "react";
+import { useTranslation } from "react-i18next";
 import {
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
-export default function PrivacyPolicyScreen() {
+const PrivacyPolicy = () => {
+  const { t } = useTranslation();
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton}>
           <Ionicons name="chevron-back" size={28} color="#1C1C1E" />
         </TouchableOpacity>
-        <Text style={styles.title}>Privacy Policy</Text>
+        <Text style={styles.title}>{t("Privacy Policy")}</Text>
         <View style={{ width: 28 }} />
       </View>
 
@@ -24,56 +27,59 @@ export default function PrivacyPolicyScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* Quick Summary Card */}
         <View style={styles.summaryCard}>
           <View style={styles.summaryHeader}>
             <Ionicons name="shield-checkmark" size={20} color="#34C759" />
-            <Text style={styles.summaryTitle}>Our Privacy Promise</Text>
+            <Text style={styles.summaryTitle}>{t("Our Privacy Promise")}</Text>
           </View>
           <Text style={styles.summaryBody}>
-            We only track your location during an active SOS. Your medical data
-            is encrypted and never sold.
+            {t(
+              "We only track your location during an active SOS. Your medical data is encrypted and never sold.",
+            )}
           </Text>
         </View>
 
         <View style={styles.textCard}>
-          <Text style={styles.policyHeading}>1. Data Collection</Text>
+          <Text style={styles.policyHeading}>1. {t("Data Collection")}</Text>
           <Text style={styles.policyBody}>
-            When you use the SOS feature, we collect your GPS coordinates to
-            provide them to emergency responders. This tracking stops
-            immediately once the report is closed.
+            {t(
+              "When you use the SOS feature, we collect your GPS coordinates to provide them to emergency responders. This tracking stops immediately once the report is closed.",
+            )}
           </Text>
 
-          <Text style={styles.policyHeading}>2. Medical Information</Text>
+          <Text style={styles.policyHeading}>
+            2. {t("Medical Information")}
+          </Text>
           <Text style={styles.policyBody}>
-            Your Medical ID (Blood type, allergies, etc.) is stored on your
-            device. It is only transmitted to dispatched personnel when you
-            trigger an emergency alert.
+            {t(
+              "Your Medical ID (Blood type, allergies, etc.) is stored on your device. It is only transmitted to dispatched personnel when you trigger an emergency alert.",
+            )}
           </Text>
 
-          <Text style={styles.policyHeading}>3. Third Party Sharing</Text>
+          <Text style={styles.policyHeading}>
+            3. {t("Third Party Sharing")}
+          </Text>
           <Text style={styles.policyBody}>
-            We share data only with verified emergency dispatch centers
-            (911/112). We do not share data with advertisers or social media
-            platforms.
+            {t(
+              "We share data only with verified emergency dispatch centers (911/112). We do not share data with advertisers or social media platforms.",
+            )}
           </Text>
         </View>
 
         <TouchableOpacity style={styles.contactButton}>
           <Text style={styles.contactButtonText}>
-            Questions? Email Privacy Team
+            {t("Questions? Email Privacy Team")}
           </Text>
         </TouchableOpacity>
-        <Text style={styles.versionText}>Last Updated: March 2026</Text>
+        <Text style={styles.versionText}>{t("Last Updated")}: April 2026</Text>
       </ScrollView>
     </SafeAreaView>
   );
-}
+};
+
+export default PrivacyPolicy;
 
 const styles = StyleSheet.create({
-  backButton: {
-    padding: 5,
-  },
   container: { flex: 1, backgroundColor: "#F8F9FA" },
   header: {
     flexDirection: "row",
@@ -83,6 +89,9 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
   },
   title: { fontSize: 20, fontWeight: "700", color: "#1C1C1E" },
+  backButton: {
+    padding: 5,
+  },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   sectionTitle: {
     fontSize: 14,
@@ -92,8 +101,6 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
-
-  // Card Styles
   card: {
     backgroundColor: "#FFF",
     borderRadius: 16,
@@ -103,8 +110,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
   },
   rowBorder: { borderBottomWidth: 1, borderBottomColor: "#F2F2F7" },
-
-  // Help Center Specific
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -148,8 +153,6 @@ const styles = StyleSheet.create({
     paddingVertical: 18,
   },
   faqText: { fontSize: 15, color: "#1C1C1E", fontWeight: "500" },
-
-  // Privacy Specific
   summaryCard: {
     backgroundColor: "#E8F5E9",
     borderRadius: 16,
