@@ -1,6 +1,7 @@
 import ViewContainer from "@/components/atoms/ViewContainer";
 import { colors } from "@/constants/colors";
 import { emergencyTypes } from "@/constants/emergencyTypes";
+import { useAppSelector } from "@/redux/hooks";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import { useRouter } from "expo-router";
@@ -26,6 +27,7 @@ const ReportEmergency = () => {
   const [selectedType, setSelectedType] = useState<null | string>(null);
   const [details, setDetails] = useState("");
   const router = useRouter();
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   useEffect(() => {
     (async () => {
@@ -66,7 +68,10 @@ const ReportEmergency = () => {
 
   const handleSendReport = () => {
     if (!selectedType) {
-      Alert.alert(t("Selection Required"), t("Please select the type of emergency."));
+      Alert.alert(
+        t("Selection Required"),
+        t("Please select the type of emergency."),
+      );
       return;
     }
     router.push("/report-success");
@@ -83,17 +88,26 @@ const ReportEmergency = () => {
         <ScrollView
           contentContainerStyle={styles.scrollContainer}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
           <View style={styles.header}>
             <TouchableOpacity style={styles.backButton} onPress={goBackHandler}>
-              <Ionicons name="chevron-back" size={28} color="#1C1C1E" />
+              <Ionicons
+                name="chevron-back"
+                size={28}
+                color={themeColors.text}
+              />
             </TouchableOpacity>
-            <Text style={styles.title}>{t("Emergency Details")}</Text>
-            <View style={{ width: 28 }} />
+            <Text style={[styles.title, { color: themeColors.text }]}>
+              {t("Emergency Details")}
+            </Text>
+            <View style={{ width: 32 }} />
           </View>
 
           <Text style={styles.sectionTitle}>{t("Current Location")}</Text>
-          <View style={styles.locationCard}>
+          <View
+            style={[styles.locationCard, { backgroundColor: themeColors.card }]}
+          >
             <View style={styles.locationIconContainer}>
               <Ionicons name="location" size={24} color="#007AFF" />
             </View>
@@ -101,11 +115,25 @@ const ReportEmergency = () => {
               {loadingLocation ? (
                 <View style={styles.locationLoadingContainer}>
                   <ActivityIndicator size="small" color="#007AFF" />
-                  <Text style={styles.locationLoadingText}>{t("Loading...")}</Text>
+                  <Text
+                    style={[
+                      styles.locationLoadingText,
+                      { color: themeColors.text },
+                    ]}
+                  >
+                    {t("Loading...")}
+                  </Text>
                 </View>
               ) : (
                 <>
-                  <Text style={styles.locationAddress}>{locationAddress}</Text>
+                  <Text
+                    style={[
+                      styles.locationAddress,
+                      { color: themeColors.text },
+                    ]}
+                  >
+                    {locationAddress}
+                  </Text>
                   <Text style={styles.locationSubtitle}>
                     {t("Exact GPS coordinates acquired")}
                   </Text>
@@ -123,10 +151,12 @@ const ReportEmergency = () => {
                   key={item.id}
                   style={[
                     styles.typeCard,
-                    isSelected && {
-                      borderColor: item.color,
-                      backgroundColor: `${item.color}15`,
-                    },
+                    isSelected
+                      ? {
+                          borderColor: item.color,
+                          backgroundColor: `${item.color}15`,
+                        }
+                      : { backgroundColor: themeColors.card },
                   ]}
                   activeOpacity={0.7}
                   onPress={() => setSelectedType(item.label)}
@@ -142,17 +172,24 @@ const ReportEmergency = () => {
                       isSelected && { color: item.color, fontWeight: "700" },
                     ]}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Text>
                 </TouchableOpacity>
               );
             })}
           </View>
 
-          <Text style={styles.sectionTitle}>{t("Additional Details (Optional)")}</Text>
+          <Text style={styles.sectionTitle}>
+            {t("Additional Details (Optional)")}
+          </Text>
           <TextInput
-            style={styles.textInput}
-            placeholder={t("E.g., Number of injured people, suspects, hazards...")}
+            style={[
+              styles.textInput,
+              { backgroundColor: themeColors.card, color: themeColors.text },
+            ]}
+            placeholder={t(
+              "E.g., Number of injured people, suspects, hazards...",
+            )}
             placeholderTextColor="#8E8E93"
             multiline
             numberOfLines={4}
@@ -162,7 +199,15 @@ const ReportEmergency = () => {
           />
         </ScrollView>
 
-        <View style={styles.footer}>
+        <View
+          style={[
+            styles.footer,
+            {
+              backgroundColor: themeColors.bgColor,
+              borderTopColor: themeColors.borderColor,
+            },
+          ]}
+        >
           <TouchableOpacity
             style={styles.submitButton}
             activeOpacity={0.8}
@@ -193,11 +238,11 @@ const styles = StyleSheet.create({
   },
   backButton: {
     padding: 5,
+    paddingLeft: 0,
   },
   title: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#1C1C1E",
   },
   sectionTitle: {
     fontSize: 15,
@@ -209,7 +254,6 @@ const styles = StyleSheet.create({
   },
   locationCard: {
     flexDirection: "row",
-    backgroundColor: "#FFFFFF",
     padding: 16,
     borderRadius: 16,
     alignItems: "center",
@@ -243,12 +287,10 @@ const styles = StyleSheet.create({
   locationLoadingText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#8E8E93",
   },
   locationAddress: {
     fontSize: 16,
     fontWeight: "700",
-    color: "#1C1C1E",
     marginBottom: 4,
   },
   locationSubtitle: {
@@ -264,7 +306,6 @@ const styles = StyleSheet.create({
   },
   typeCard: {
     width: "31%",
-    backgroundColor: "#FFFFFF",
     paddingVertical: 16,
     borderRadius: 16,
     alignItems: "center",
@@ -284,11 +325,9 @@ const styles = StyleSheet.create({
     color: "#8E8E93",
   },
   textInput: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 16,
     fontSize: 16,
-    color: "#1C1C1E",
     height: 120,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
@@ -298,9 +337,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     padding: 20,
-    backgroundColor: "#F8F9FA",
     borderTopWidth: 1,
-    borderTopColor: "#E5E5EA",
   },
   submitButton: {
     flexDirection: "row",

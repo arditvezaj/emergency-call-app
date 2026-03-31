@@ -1,5 +1,6 @@
+import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
-import React, { useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   FlatList,
@@ -50,6 +51,7 @@ const EmergencyContactsModal = ({
     },
   ]);
   const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   const renderItem = ({ item }: { item: ContactCardProps }) => (
     <ContactCard item={item} />
@@ -70,11 +72,24 @@ const EmergencyContactsModal = ({
       presentationStyle="pageSheet"
       onRequestClose={closeModalHandler}
     >
-      <SafeAreaView style={styles.modalContainer}>
-        <View style={styles.header}>
+      <SafeAreaView
+        style={[
+          styles.modalContainer,
+          { backgroundColor: themeColors.bgColor },
+        ]}
+      >
+        <View
+          style={[
+            styles.header,
+            {
+              backgroundColor: themeColors.bgColor,
+              borderBottomColor: themeColors.borderColor,
+            },
+          ]}
+        >
           <View style={styles.headerTitleContainer}>
-            <Ionicons name="people" size={20} color="#000" />
-            <Text style={styles.headerTitle}>
+            <Ionicons name="people" size={20} color={themeColors.text} />
+            <Text style={[styles.headerTitle, { color: themeColors.text }]}>
               {t(isAdding ? "New Contact" : "Emergency Contacts")}
             </Text>
           </View>
@@ -97,7 +112,10 @@ const EmergencyContactsModal = ({
           {!isAdding ? (
             <>
               <TouchableOpacity
-                style={styles.addContactBar}
+                style={[
+                  styles.addContactBar,
+                  { backgroundColor: themeColors.card },
+                ]}
                 onPress={() => setIsAdding(true)}
               >
                 <View style={styles.addIconContainer}>

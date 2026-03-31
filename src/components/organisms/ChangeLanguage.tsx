@@ -1,4 +1,5 @@
 import { colors } from "@/constants/colors";
+import { useAppSelector } from "@/redux/hooks";
 import i18n from "@/utils/i18n";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -28,6 +29,7 @@ const ChangeLanguage = ({
   setLangModalVisible,
 }: ChangeLanguageProps) => {
   const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   const handleSelectLanguage = (code: string) => {
     i18n.changeLanguage(code);
@@ -41,14 +43,29 @@ const ChangeLanguage = ({
       presentationStyle="pageSheet"
       onRequestClose={() => setLangModalVisible(false)}
     >
-      <SafeAreaView style={styles.modalContainer}>
-        <View style={styles.header}>
-          <Text style={styles.headerTitle}>{t("Select Language")}</Text>
+      <SafeAreaView
+        style={[
+          styles.modalContainer,
+          { backgroundColor: themeColors.bgColor },
+        ]}
+      >
+        <View
+          style={[
+            styles.header,
+            {
+              backgroundColor: themeColors.bgColor,
+              borderBottomColor: themeColors.borderColor,
+            },
+          ]}
+        >
+          <Text style={[styles.headerTitle, { color: themeColors.text }]}>
+            {t("Select Language")}
+          </Text>
           <TouchableOpacity
             style={styles.closeButton}
             onPress={() => setLangModalVisible(false)}
           >
-            <Text style={styles.closeText}>{t("Done")}</Text>
+            <Text style={styles.closeText}>{t("Close")}</Text>
           </TouchableOpacity>
         </View>
 
@@ -58,7 +75,7 @@ const ChangeLanguage = ({
         >
           <Text style={styles.sectionTitle}>{t("Available Languages")}</Text>
 
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             {LANGUAGES.map((lang, index) => {
               const isSelected = lang.code === i18n.language;
               const isLast = index === LANGUAGES.length - 1;
@@ -77,7 +94,9 @@ const ChangeLanguage = ({
                   <Text
                     style={[
                       styles.langOptionLabel,
-                      isSelected && styles.langOptionLabelActive,
+                      isSelected
+                        ? styles.langOptionLabelActive
+                        : { color: themeColors.text },
                     ]}
                   >
                     {t(lang.label)}

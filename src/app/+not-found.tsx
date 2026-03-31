@@ -2,7 +2,7 @@ import { Link, Stack } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
-const NotFoundScreen = () => {
+const NotFound = () => {
   const { t } = useTranslation();
   return (
     <>
@@ -17,7 +17,7 @@ const NotFoundScreen = () => {
   );
 };
 
-export default NotFoundScreen;
+export default NotFound;
 
 const styles = StyleSheet.create({
   container: {

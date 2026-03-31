@@ -1,4 +1,5 @@
 import ViewContainer from "@/components/atoms/ViewContainer";
+import { useAppSelector } from "@/redux/hooks";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
@@ -7,6 +8,7 @@ import {
   Alert,
   Animated,
   Easing,
+  ScrollView,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -17,6 +19,7 @@ const ReportSuccess = () => {
   const { t } = useTranslation();
   const router = useRouter();
   const pulseAnim = useRef(new Animated.Value(1)).current;
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   useEffect(() => {
     Animated.loop(
@@ -41,13 +44,15 @@ const ReportSuccess = () => {
     Alert.alert(t("Call Dispatch"), t("Calling dispatch..."));
   };
 
-  const homeHandler = () => {
-    router.push("/(tabs)");
-  };
+  const homeHandler = () => router.push("/(tabs)");
 
   return (
     <ViewContainer>
-      <View style={styles.content}>
+      <ScrollView
+        style={styles.content}
+        contentContainerStyle={{ alignItems: "center" }}
+        showsVerticalScrollIndicator={false}
+      >
         <View style={styles.iconWrapper}>
           <Animated.View
             style={[styles.pulseRing, { transform: [{ scale: pulseAnim }] }]}
@@ -57,15 +62,24 @@ const ReportSuccess = () => {
           </View>
         </View>
 
-        <Text style={styles.title}>{t("Help is on the way")}</Text>
+        <Text style={[styles.title, { color: themeColors.text }]}>
+          {t("Help is on the way")}
+        </Text>
         <Text style={styles.subtitle}>
           {t(
             "Your location and emergency details have been successfully transmitted to dispatch.",
           )}
         </Text>
 
-        <View style={styles.instructionCard}>
-          <Text style={styles.instructionTitle}>{t("What to do next:")}</Text>
+        <View
+          style={[
+            styles.instructionCard,
+            { backgroundColor: themeColors.card },
+          ]}
+        >
+          <Text style={[styles.instructionTitle, { color: themeColors.text }]}>
+            {t("What to do next:")}
+          </Text>
 
           <View style={styles.instructionRow}>
             <MaterialCommunityIcons
@@ -102,7 +116,7 @@ const ReportSuccess = () => {
             </Text>
           </View>
         </View>
-      </View>
+      </ScrollView>
 
       <View style={styles.footer}>
         <TouchableOpacity
@@ -121,6 +135,7 @@ const ReportSuccess = () => {
           activeOpacity={0.8}
           onPress={homeHandler}
         >
+          <Ionicons name="home" size={20} color="#1C1C1E" />
           <Text style={styles.homeButtonText}>{t("Return to Home")}</Text>
         </TouchableOpacity>
       </View>
@@ -133,9 +148,8 @@ export default ReportSuccess;
 const styles = StyleSheet.create({
   content: {
     flex: 1,
-    alignItems: "center",
-    paddingHorizontal: 24,
-    paddingTop: 60,
+    paddingHorizontal: 20,
+    paddingTop: 20,
   },
   iconWrapper: {
     justifyContent: "center",
@@ -165,7 +179,7 @@ const styles = StyleSheet.create({
     elevation: 10,
   },
   title: {
-    fontSize: 28,
+    fontSize: 26,
     fontWeight: "800",
     color: "#1C1C1E",
     marginBottom: 12,
@@ -176,11 +190,10 @@ const styles = StyleSheet.create({
     color: "#8E8E93",
     textAlign: "center",
     lineHeight: 24,
-    marginBottom: 40,
+    marginBottom: 30,
     paddingHorizontal: 10,
   },
   instructionCard: {
-    backgroundColor: "#FFFFFF",
     width: "100%",
     padding: 20,
     borderRadius: 16,
@@ -193,7 +206,6 @@ const styles = StyleSheet.create({
   instructionTitle: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1C1C1E",
     marginBottom: 16,
   },
   instructionRow: {
@@ -204,14 +216,14 @@ const styles = StyleSheet.create({
   },
   instructionText: {
     fontSize: 15,
-    color: "#3A3A3C",
+    color: "#888",
     marginLeft: 12,
     lineHeight: 22,
     flex: 1,
   },
   footer: {
-    padding: 24,
-    paddingBottom: 40,
+    paddingHorizontal: 20,
+    paddingVertical: 10,
   },
   callButton: {
     flexDirection: "row",
@@ -220,6 +232,7 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     justifyContent: "center",
     alignItems: "center",
+    gap: 10,
     marginBottom: 12,
     shadowColor: "#007AFF",
     shadowOffset: { width: 0, height: 4 },
@@ -229,20 +242,21 @@ const styles = StyleSheet.create({
   },
   callButtonText: {
     color: "#FFFFFF",
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: "700",
-    marginLeft: 10,
   },
   homeButton: {
     paddingVertical: 18,
     borderRadius: 16,
+    flexDirection: "row",
     justifyContent: "center",
     alignItems: "center",
+    gap: 10,
     backgroundColor: "#E5E5EA",
   },
   homeButtonText: {
     color: "#1C1C1E",
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: "600",
   },
 });

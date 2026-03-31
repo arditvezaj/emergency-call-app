@@ -21,8 +21,8 @@ export const emergencyTypes: {
 ];
 
 export const bloodTypes = [
-  { id: "O+", title: "O+" },
-  { id: "O-", title: "O-" },
+  { id: "0+", title: "0+" },
+  { id: "0-", title: "0-" },
   { id: "A+", title: "A+" },
   { id: "A-", title: "A-" },
   { id: "B+", title: "B+" },

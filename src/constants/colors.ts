@@ -1,6 +1,6 @@
 export const colors = {
   light: {
-    text: "#000",
+    text: "#1C1C1E",
     bgColor: "#F8F9FA",
     card: "#fff",
     primary: "#FF3B30",

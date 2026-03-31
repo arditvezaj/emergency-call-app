@@ -1,4 +1,5 @@
 import { colors } from "@/constants/colors";
+import { useAppSelector } from "@/redux/hooks";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import {
@@ -14,15 +15,19 @@ const { width } = Dimensions.get("window");
 
 const ServicesList = () => {
   const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   const handleCall = (service: string) => {
-    Alert.alert(t("Calling {{service}}", { service }), t("Dialing {{service}} dispatch...", { service }));
+    Alert.alert(
+      t("Calling {{service}}", { service }),
+      t("Dialing {{service}} dispatch...", { service }),
+    );
   };
 
   return (
     <View style={styles.servicesContainer}>
       <TouchableOpacity
-        style={styles.serviceCard}
+        style={[styles.serviceCard, { backgroundColor: themeColors.card }]}
         activeOpacity={0.8}
         onPress={() => handleCall(t("Police"))}
       >
@@ -33,11 +38,13 @@ const ServicesList = () => {
             color="#007AFF"
           />
         </View>
-        <Text style={styles.serviceText}>{t("Police")}</Text>
+        <Text style={[styles.serviceText, { color: themeColors.text }]}>
+          {t("Police")}
+        </Text>
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={styles.serviceCard}
+        style={[styles.serviceCard, { backgroundColor: themeColors.card }]}
         activeOpacity={0.8}
         onPress={() => handleCall(t("Ambulance"))}
       >
@@ -48,18 +55,22 @@ const ServicesList = () => {
             color={colors.primary}
           />
         </View>
-        <Text style={styles.serviceText}>{t("Ambulance")}</Text>
+        <Text style={[styles.serviceText, { color: themeColors.text }]}>
+          {t("Ambulance")}
+        </Text>
       </TouchableOpacity>
 
       <TouchableOpacity
-        style={styles.serviceCard}
+        style={[styles.serviceCard, { backgroundColor: themeColors.card }]}
         activeOpacity={0.8}
         onPress={() => handleCall(t("Firefighters"))}
       >
         <View style={[styles.iconContainer, { backgroundColor: "#FFF4E6" }]}>
           <MaterialCommunityIcons name="fire-truck" size={32} color="#FF9500" />
         </View>
-        <Text style={styles.serviceText}>{t("Fire")}</Text>
+        <Text style={[styles.serviceText, { color: themeColors.text }]}>
+          {t("Firefighters")}
+        </Text>
       </TouchableOpacity>
     </View>
   );
@@ -76,7 +87,6 @@ const styles = StyleSheet.create({
     marginBottom: 50,
   },
   serviceCard: {
-    backgroundColor: "#FFFFFF",
     width: width * 0.28,
     paddingVertical: 20,
     borderRadius: 24,
@@ -98,6 +108,5 @@ const styles = StyleSheet.create({
   serviceText: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#1C1C1E",
   },
 });

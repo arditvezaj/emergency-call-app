@@ -1,4 +1,5 @@
 import { IoniconsIconType } from "@/constants/types";
+import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
 import {
   Platform,
@@ -29,33 +30,43 @@ const SettingItem = ({
   type,
   onPress,
   isLast,
-}: SettingItemProps) => (
-  <TouchableOpacity
-    style={[styles.settingRow, !isLast && styles.rowBorder]}
-    onPress={onPress}
-    disabled={type === "switch"}
-    activeOpacity={0.7}
-  >
-    <View style={[styles.iconContainer, { backgroundColor: bgColor }]}>
-      <Ionicons name={icon} size={20} color={color} />
-    </View>
-    <View style={styles.textContainer}>
-      <Text style={styles.settingLabel}>{label}</Text>
-    </View>
-    {type === "switch" ? (
-      <Switch
-        value={value}
-        onValueChange={onPress}
-        trackColor={{ false: "#E5E5EA", true: "#34C759" }}
-        thumbColor={
-          Platform.OS === "ios" ? "#FFFFFF" : value ? "#FFFFFF" : "#F4F3F4"
-        }
-      />
-    ) : (
-      <Ionicons name="chevron-forward" size={20} color="#C7C7CC" />
-    )}
-  </TouchableOpacity>
-);
+}: SettingItemProps) => {
+  const { themeColors } = useAppSelector((state) => state.theme);
+
+  return (
+    <TouchableOpacity
+      style={[
+        styles.settingRow,
+        !isLast && styles.rowBorder,
+        { borderBottomColor: themeColors.borderColor },
+      ]}
+      onPress={onPress}
+      disabled={type === "switch"}
+      activeOpacity={0.7}
+    >
+      <View style={[styles.iconContainer, { backgroundColor: bgColor }]}>
+        <Ionicons name={icon} size={20} color={color} />
+      </View>
+      <View style={styles.textContainer}>
+        <Text style={[styles.settingLabel, { color: themeColors.text }]}>
+          {label}
+        </Text>
+      </View>
+      {type === "switch" ? (
+        <Switch
+          value={value}
+          onValueChange={onPress}
+          trackColor={{ false: "#E5E5EA", true: "#34C759" }}
+          thumbColor={
+            Platform.OS === "ios" ? "#FFFFFF" : value ? "#FFFFFF" : "#F4F3F4"
+          }
+        />
+      ) : (
+        <Ionicons name="chevron-forward" size={20} color="#C7C7CC" />
+      )}
+    </TouchableOpacity>
+  );
+};
 
 export default SettingItem;
 
@@ -67,7 +78,7 @@ const styles = StyleSheet.create({
   },
   rowBorder: {
     borderBottomWidth: 1,
-    borderBottomColor: "#F2F2F7",
+    // borderBottomColor: "#F2F2F7",
   },
   iconContainer: {
     width: 40,

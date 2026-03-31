@@ -1,5 +1,5 @@
+import { formatDate } from "@/utils/date-utils";
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
 import { useTranslation } from "react-i18next";
 import {
   Modal,
@@ -17,31 +17,19 @@ interface MedicalIdModalProps {
   onClose: () => void;
 }
 
-interface DataRowProps {
-  label: string;
-  value: string;
-  isCritical?: boolean;
-  isLast?: boolean;
-}
-
 const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
   const { t } = useTranslation();
 
   const medicalData = {
     name: "John Doe",
-    dob: "January 15, 1992 (34)",
-    bloodType: "O+",
-    weight: "185 lbs (84 kg)",
-    height: "5' 11\" (180 cm)",
-    allergies: "Penicillin, Peanuts",
-    medications: "Albuterol Inhaler (As needed)",
-    conditions: "Mild Asthma",
+    dob: "1992-01-15",
+    bloodType: "0+",
+    weight: "84 kg",
+    height: "180 cm",
+    allergies: "Nuts",
+    medications: "Albuterol",
+    conditions: "Asthma",
     organDonor: "Yes",
-    emergencyContact: {
-      name: "Jane Doe",
-      relation: "Spouse",
-      phone: "+1 (555) 987-6543",
-    },
   };
 
   return (
@@ -74,7 +62,12 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
               </Text>
             </View>
             <Text style={styles.profileName}>{medicalData.name}</Text>
-            <Text style={styles.profileDob}>{medicalData.dob}</Text>
+            <Text style={styles.profileDob}>
+              {medicalData.dob ? formatDate(medicalData.dob) : ""} (
+              {new Date().getFullYear() -
+                new Date(medicalData.dob).getFullYear()}
+              )
+            </Text>
           </View>
 
           <Text style={styles.sectionTitle}>{t("Medical Conditions")}</Text>
@@ -95,7 +88,7 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
           <Text style={styles.sectionTitle}>{t("Physical Details")}</Text>
           <View style={styles.card}>
             <MedicalIDRow
-              label="Blood Type"
+              label="Blood type"
               value={medicalData.bloodType}
               isCritical={true}
             />

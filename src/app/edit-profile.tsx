@@ -1,3 +1,4 @@
+import ViewContainer from "@/components/atoms/ViewContainer";
 import ControlledDateTimePicker from "@/components/form/ControlledDateTimePicker";
 import ControlledInput from "@/components/form/ControlledInput";
 import FilesModal from "@/components/form/FilesModal";
@@ -8,10 +9,11 @@ import {
   bloodTypes,
   conditionTypes,
 } from "@/constants/emergencyTypes";
+import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import React, { useState } from "react";
+import { useState } from "react";
 import { FieldValues, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
@@ -25,22 +27,22 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 const EditProfile = () => {
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [showFilesModal, setShowFilesModal] = useState(false);
-  const [bloodType, setBloodType] = useState<string>("O+");
+  const [bloodType, setBloodType] = useState<string>("0+");
   const [allergies, setAllergies] = useState<string[]>(["Penicillin"]);
   const [conditions, setConditions] = useState<string[]>(["Asthma"]);
   const router = useRouter();
   const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   const { control, handleSubmit } = useForm<FieldValues>({
     defaultValues: {
       name: "John Doe",
       phone: "+1 (555) 123-4567",
-      medications: "None",
+      medications: t("None"),
       dateOfBirth: null,
     },
   });
@@ -53,7 +55,10 @@ const EditProfile = () => {
       : await ImagePicker.requestCameraPermissionsAsync();
 
     if (!permission.granted) {
-      Alert.alert("Permission denied", "Access is required to select a photo.");
+      Alert.alert(
+        t("Permission denied"),
+        t("Access is required to select a photo."),
+      );
       return;
     }
 
@@ -79,8 +84,8 @@ const EditProfile = () => {
     const profile = { ...data, bloodType, allergies, conditions, photoUri };
     console.log("Saved profile:", profile);
     Alert.alert(
-      "Profile Updated",
-      "Your emergency medical ID has been securely saved.",
+      t("Profile Updated"),
+      t("Your emergency medical ID has been securely saved."),
     );
   };
 
@@ -89,16 +94,18 @@ const EditProfile = () => {
   const initials = `${control._defaultValues.firstName?.charAt(0) ?? "J"}${control._defaultValues.lastName?.charAt(0) ?? "D"}`;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <ViewContainer>
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
       >
         <View style={styles.header}>
           <TouchableOpacity style={styles.headerButton} onPress={backHandler}>
-            <Ionicons name="chevron-back" size={28} color="#1C1C1E" />
+            <Ionicons name="chevron-back" size={28} color={themeColors.text} />
           </TouchableOpacity>
-          <Text style={styles.title}>{t("Edit Profile")}</Text>
+          <Text style={[styles.title, { color: themeColors.text }]}>
+            {t("Edit Profile")}
+          </Text>
           <TouchableOpacity
             style={styles.headerButton}
             onPress={handleSubmit(onSubmit)}
@@ -132,11 +139,11 @@ const EditProfile = () => {
           </View>
 
           <Text style={styles.sectionTitle}>{t("Personal Information")}</Text>
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <ControlledInput
               control={control}
               name="name"
-              label="Name"
+              label="Full Name"
               placeholder="Enter your name"
               autoCapitalize="words"
               returnKeyType="next"
@@ -144,7 +151,7 @@ const EditProfile = () => {
             <ControlledInput
               control={control}
               name="phone"
-              label="Phone"
+              label="Phone Number"
               placeholder="Emergency contact number"
               keyboardType="phone-pad"
               textContentType="telephoneNumber"
@@ -155,18 +162,41 @@ const EditProfile = () => {
               name="dateOfBirth"
               label="Date of Birth"
             />
+            <View style={styles.inputRow}>
+              <View style={{ flex: 1 }}>
+                <ControlledInput
+                  control={control}
+                  name="weight"
+                  label="Weight"
+                  placeholder="Weight"
+                  keyboardType="numeric"
+                  returnKeyType="next"
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <ControlledInput
+                  control={control}
+                  name="height"
+                  label="Height"
+                  placeholder="Height"
+                  keyboardType="numeric"
+                  returnKeyType="next"
+                />
+              </View>
+            </View>
           </View>
 
-          <Text style={styles.sectionTitle}>
-            {t("Medical ID")} {t("Shared with responders")}
-          </Text>
+          <Text style={styles.sectionTitle}>{t("Medical ID")}</Text>
 
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <MultiSelectComponent
-              data={bloodTypes}
-              value={bloodType}
+              data={bloodTypes.map((type) => ({
+                id: type.id,
+                title: t(type.title),
+              }))}
+              value={t(bloodType)}
               onChange={setBloodType}
-              label="Blood Type"
+              label="Blood type"
               placeholder="Select blood type"
               showSearch={false}
               multiple={false}
@@ -206,17 +236,13 @@ const EditProfile = () => {
         title="Change Photo"
         selectImage={handleSelectImage}
       />
-    </SafeAreaView>
+    </ViewContainer>
   );
 };
 
 export default EditProfile;
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8F9FA",
-  },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -299,12 +325,20 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingBottom: 12,
+    paddingTop: 16,
     marginBottom: 24,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
     shadowRadius: 8,
     elevation: 2,
+  },
+  inputRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 40,
+    width: "100%",
   },
 });

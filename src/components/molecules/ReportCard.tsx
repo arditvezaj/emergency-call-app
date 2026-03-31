@@ -1,5 +1,6 @@
 import { colors } from "@/constants/colors";
 import { MaterialIconType } from "@/constants/types";
+import { useAppSelector } from "@/redux/hooks";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -16,9 +17,14 @@ interface Report {
 
 const ReportCard = ({ item }: { item: Report }) => {
   const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
   const isActive = item.status === "Active";
+
   return (
-    <TouchableOpacity style={styles.card} activeOpacity={0.7}>
+    <TouchableOpacity
+      style={[styles.card, { backgroundColor: themeColors.card }]}
+      activeOpacity={0.8}
+    >
       <View
         style={[styles.iconContainer, { backgroundColor: `${item.color}15` }]}
       >
@@ -26,7 +32,9 @@ const ReportCard = ({ item }: { item: Report }) => {
       </View>
 
       <View style={styles.detailsContainer}>
-        <Text style={styles.reportType}>{t(item.type)}</Text>
+        <Text style={[styles.reportType, { color: themeColors.text }]}>
+          {t(item.type)}
+        </Text>
         <Text style={styles.reportDate}>{item.date}</Text>
         <View style={styles.locationRow}>
           <Ionicons name="location-outline" size={14} color="#8E8E93" />

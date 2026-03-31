@@ -22,20 +22,19 @@ import {
 const LANGUAGES = [
   { code: "sq", label: "Albanian", flag: "🇦🇱" },
   { code: "en", label: "English", flag: "🇬🇧" },
-  { code: "sr", label: "Serbian", flag: "🇷🇸" },
+  { code: "sr", label: "Serbian", flag: "Sr" },
 ];
 
 const Settings = () => {
   const [notifications, setNotifications] = useState(true);
   const [locationSharing, setLocationSharing] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
   const [langModalVisible, setLangModalVisible] = useState(false);
   const [medicalIdVisible, setMedicalIdVisible] = useState(false);
   const [emergencyContactsVisible, setEmergencyContactsVisible] =
     useState(false);
   const dispatch = useAppDispatch();
   const router = useRouter();
-  const { mode } = useAppSelector((state) => state.theme);
+  const { mode, themeColors } = useAppSelector((state) => state.theme);
   const { t } = useTranslation();
 
   const currentLang =
@@ -49,34 +48,47 @@ const Settings = () => {
   const helpCenterHandler = () => router.push("/help-center");
   const privacyPolicyHandler = () => router.push("/privacy-policy");
 
+  const firstName = "John";
+  const lastName = "Doe";
+  const initials = firstName?.charAt(0) + lastName?.charAt(0);
+
   return (
     <ViewContainer>
-      <Text style={styles.title}>{t("Settings")}</Text>
+      <View style={styles.header}>
+        <Text style={[styles.title, { color: themeColors.text }]}>
+          {t("Settings")}
+        </Text>
+      </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <TouchableOpacity style={styles.profileCard} activeOpacity={0.8}>
+        <TouchableOpacity
+          style={[styles.profileCard, { backgroundColor: themeColors.card }]}
+          activeOpacity={0.8}
+        >
           <View style={styles.profileAvatar}>
-            <Text style={styles.profileInitials}>JD</Text>
+            <Text style={styles.profileInitials}>{initials}</Text>
           </View>
           <View style={styles.profileInfo}>
-            <Text style={styles.profileName}>{t("John Doe")}</Text>
+            <Text style={[styles.profileName, { color: themeColors.text }]}>
+              {firstName} {lastName}
+            </Text>
             <Text style={styles.profileSubtitle}>
-              {t("Blood type:")} <Text style={styles.bloodType}>O+</Text>
+              {t("Blood type")}: <Text style={styles.bloodType}>0+</Text>
             </Text>
           </View>
           <TouchableOpacity
             style={styles.editIconContainer}
             onPress={editProfileHandler}
           >
-            <Ionicons name="pencil" size={16} color="#007AFF" />
+            <Ionicons name="pencil" size={18} color="#007AFF" />
           </TouchableOpacity>
         </TouchableOpacity>
 
         <Text style={styles.sectionTitle}>{t("Emergency Setup")}</Text>
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: themeColors.card }]}>
           <SettingItem
             icon="people"
             color="#FF9500"
@@ -104,7 +116,7 @@ const Settings = () => {
         </View>
 
         <Text style={styles.sectionTitle}>{t("App Preferences")}</Text>
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: themeColors.card }]}>
           <SettingItem
             icon="notifications"
             color="#5E5CE6"
@@ -134,7 +146,9 @@ const Settings = () => {
               <Ionicons name="language" size={20} color="#34C759" />
             </View>
             <View style={styles.langTextContainer}>
-              <Text style={styles.langLabel}>{t("Language")}</Text>
+              <Text style={[styles.langLabel, { color: themeColors.text }]}>
+                {t("Language")}
+              </Text>
             </View>
             <Text style={styles.langValue}>
               {currentLang.flag} {t(currentLang.label)}
@@ -149,9 +163,9 @@ const Settings = () => {
         </View>
 
         <Text style={styles.sectionTitle}>{t("Support")}</Text>
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: themeColors.card }]}>
           <SettingItem
-            icon="medical"
+            icon="help-circle"
             color="#8E8E93"
             bgColor="#F2F2F7"
             label={t("Help Center")}
@@ -167,12 +181,21 @@ const Settings = () => {
           />
         </View>
 
-        <TouchableOpacity style={styles.logoutCard} activeOpacity={0.8}>
+        <TouchableOpacity
+          style={[
+            styles.logoutCard,
+            {
+              backgroundColor: themeColors.card,
+              // borderColor: themeColors.borderColor,
+            },
+          ]}
+          activeOpacity={0.8}
+        >
           <Ionicons name="log-out-outline" size={22} color={colors.primary} />
           <Text style={styles.logoutText}>{t("Log Out")}</Text>
         </TouchableOpacity>
 
-        <Text style={styles.versionText}>{t("App Version 2.4.0")}</Text>
+        <Text style={styles.versionText}>{t("App Version")} 2.4.0</Text>
       </ScrollView>
       <ChangeLanguage
         langModalVisible={langModalVisible}
@@ -193,14 +216,14 @@ const Settings = () => {
 export default Settings;
 
 const styles = StyleSheet.create({
-  title: {
-    marginTop: 10,
-    marginBottom: 25,
-    textAlign: "center",
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#1C1C1E",
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 25,
   },
+  title: { fontSize: 20, fontWeight: "700" },
   scrollContent: {
     paddingHorizontal: 20,
     paddingBottom: 40,
@@ -208,7 +231,6 @@ const styles = StyleSheet.create({
   profileCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     padding: 16,
     marginBottom: 30,
@@ -238,7 +260,6 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 18,
     fontWeight: "700",
-    color: "#1C1C1E",
   },
   profileSubtitle: {
     fontSize: 13,
@@ -247,9 +268,9 @@ const styles = StyleSheet.create({
   },
   bloodType: { fontWeight: "800", fontSize: 16, color: colors.primary },
   editIconContainer: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
     backgroundColor: "#E8F1FF",
     justifyContent: "center",
     alignItems: "center",
@@ -263,7 +284,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   card: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     paddingHorizontal: 16,
     marginBottom: 24,
@@ -277,7 +297,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     paddingVertical: 16,
     marginTop: 10,

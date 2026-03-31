@@ -1,6 +1,9 @@
-import { IoniconsIconType } from "@/constants/types";
+import ViewContainer from "@/components/atoms/ViewContainer";
+import Collapsible from "@/components/ui/Collapsible";
+import { categories, faqs } from "@/constants/helpCenter";
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
+import { useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ScrollView,
@@ -10,58 +13,41 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
-
-interface CategoryProps {
-  id: string;
-  title: string;
-  icon: IoniconsIconType;
-  color: string;
-  bgColor: string;
-}
 
 const HelpCenter = () => {
+  const router = useRouter();
   const { t } = useTranslation();
+  const [searchText, setSearchText] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const backHandler = () => router.back();
 
-  const categories: CategoryProps[] = [
-    {
-      id: "1",
-      title: "Getting Started",
-      icon: "rocket-outline",
-      color: "#007AFF",
-      bgColor: "#E8F1FF",
-    },
-    {
-      id: "2",
-      title: "Emergency SOS",
-      icon: "alert-circle-outline",
-      color: "#FF3B30",
-      bgColor: "#FFEBEA",
-    },
-    {
-      id: "3",
-      title: "Medical ID",
-      icon: "medical-outline",
-      color: "#FF9500",
-      bgColor: "#FFF4E6",
-    },
-    {
-      id: "4",
-      title: "Location Privacy",
-      icon: "location-outline",
-      color: "#34C759",
-      bgColor: "#E8F5E9",
-    },
-  ];
+  const filteredFaqs = faqs.filter((faq) => {
+    const matchesSearch =
+      searchText === "" ||
+      t(faq.question).toLowerCase().includes(searchText.toLowerCase()) ||
+      t(faq.answer).toLowerCase().includes(searchText.toLowerCase());
+    const matchesCategory =
+      selectedCategory === null || faq.categoryId === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
+
+  const handleCategoryPress = (id: string) => {
+    setSelectedCategory(selectedCategory === id ? null : id);
+  };
+
+  const handleSearchChange = (text: string) => {
+    setSearchText(text);
+    setSelectedCategory(null);
+  };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <ViewContainer>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton}>
+        <TouchableOpacity style={styles.backButton} onPress={backHandler}>
           <Ionicons name="chevron-back" size={28} color="#1C1C1E" />
         </TouchableOpacity>
-        <Text style={styles.title}>{t("Help Center")}</Text>
-        <View style={{ width: 28 }} />
+        <Text style={styles.title}>{t("BAABBAAB")}</Text>
+        <View style={{ width: 32 }} />
       </View>
 
       <ScrollView
@@ -72,50 +58,95 @@ const HelpCenter = () => {
           <Ionicons name="search" size={20} color="#8E8E93" />
           <TextInput
             style={styles.searchInput}
-            placeholder="How can we help?"
+            placeholder={t("How can we help?")}
             placeholderTextColor="#8E8E93"
+            value={searchText}
+            onChangeText={handleSearchChange}
           />
+          {searchText.length > 0 && (
+            <TouchableOpacity onPress={() => handleSearchChange("")}>
+              <Ionicons name="close-circle" size={18} color="#8E8E93" />
+            </TouchableOpacity>
+          )}
         </View>
 
         <Text style={styles.sectionTitle}>{t("Categories")}</Text>
         <View style={styles.grid}>
-          {categories.map((cat) => (
-            <TouchableOpacity key={cat.id} style={styles.categoryCard}>
-              <View
-                style={[styles.iconContainer, { backgroundColor: cat.bgColor }]}
+          {categories.map((cat) => {
+            const isSelected = selectedCategory === cat.id;
+            return (
+              <TouchableOpacity
+                key={cat.id}
+                style={[
+                  styles.categoryCard,
+                  isSelected && { borderColor: cat.color },
+                ]}
+                activeOpacity={0.7}
+                onPress={() => handleCategoryPress(cat.id)}
               >
-                <Ionicons name={cat.icon} size={24} color={cat.color} />
-              </View>
-              <Text style={styles.categoryTitle}>{t(cat.title)}</Text>
-            </TouchableOpacity>
-          ))}
+                <View
+                  style={[
+                    styles.iconContainer,
+                    {
+                      backgroundColor: isSelected ? cat.color : cat.bgColor,
+                    },
+                  ]}
+                >
+                  <Ionicons
+                    name={cat.icon}
+                    size={24}
+                    color={isSelected ? "#FFFFFF" : cat.color}
+                  />
+                </View>
+                <Text
+                  style={[
+                    styles.categoryTitle,
+                    isSelected && { color: cat.color },
+                  ]}
+                >
+                  {t(cat.title)}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
 
         <Text style={styles.sectionTitle}>{t("Popular Questions")}</Text>
         <View style={styles.card}>
-          {[
-            "How do I add a contact?",
-            "Is my data shared with police?",
-            "How to trigger SOS silently?",
-          ].map((q, i) => (
-            <TouchableOpacity
-              key={i}
-              style={[styles.faqRow, i !== 2 && styles.rowBorder]}
-            >
-              <Text style={styles.faqText}>{t(q)}</Text>
-              <Ionicons name="chevron-forward" size={18} color="#C7C7CC" />
-            </TouchableOpacity>
-          ))}
+          {filteredFaqs.length === 0 ? (
+            <View style={styles.emptyFaq}>
+              <Ionicons name="search-outline" size={32} color="#C7C7CC" />
+              <Text style={styles.emptyFaqText}>{t("No results found.")}</Text>
+            </View>
+          ) : (
+            filteredFaqs.map((faq, i) => {
+              const isLast = i === filteredFaqs.length - 1;
+              return (
+                <View key={i} style={!isLast && styles.rowBorder}>
+                  <Collapsible
+                    header={(isOpen) => (
+                      <Text
+                        style={[styles.faqText, isOpen && { color: "#007AFF" }]}
+                      >
+                        {t(faq.question)}
+                      </Text>
+                    )}
+                  >
+                    <Text style={styles.faqAnswer}>{t(faq.answer)}</Text>
+                  </Collapsible>
+                </View>
+              );
+            })
+          )}
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </ViewContainer>
   );
 };
 
 export default HelpCenter;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F8F9FA" },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -124,9 +155,7 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
   },
   title: { fontSize: 20, fontWeight: "700", color: "#1C1C1E" },
-  backButton: {
-    padding: 5,
-  },
+  backButton: { padding: 5, paddingLeft: 0 },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   sectionTitle: {
     fontSize: 14,
@@ -136,8 +165,6 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
     letterSpacing: 0.5,
   },
-
-  // Card Styles
   card: {
     backgroundColor: "#FFF",
     borderRadius: 16,
@@ -147,8 +174,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.05,
   },
   rowBorder: { borderBottomWidth: 1, borderBottomColor: "#F2F2F7" },
-
-  // Help Center Specific
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
@@ -164,17 +189,19 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
-    marginBottom: 25,
+    marginBottom: 20,
   },
   categoryCard: {
     width: "48%",
     backgroundColor: "#FFF",
-    padding: 20,
+    padding: 18,
     borderRadius: 16,
     alignItems: "center",
     marginBottom: 15,
     elevation: 2,
     shadowOpacity: 0.05,
+    borderWidth: 2,
+    borderColor: "transparent",
   },
   iconContainer: {
     width: 50,
@@ -184,60 +211,32 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 12,
   },
-  categoryTitle: { fontSize: 14, fontWeight: "600", color: "#1C1C1E" },
-  faqRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 18,
-  },
-  faqText: { fontSize: 15, color: "#1C1C1E", fontWeight: "500" },
-
-  // Privacy Specific
-  summaryCard: {
-    backgroundColor: "#E8F5E9",
-    borderRadius: 16,
-    padding: 18,
-    marginBottom: 25,
-    borderLeftWidth: 4,
-    borderLeftColor: "#34C759",
-  },
-  summaryHeader: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  summaryTitle: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#1B5E20",
-    marginLeft: 8,
-  },
-  summaryBody: { fontSize: 14, color: "#2E7D32", lineHeight: 20 },
-  textCard: {
-    backgroundColor: "#FFF",
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 20,
-  },
-  policyHeading: {
-    fontSize: 17,
-    fontWeight: "700",
+  categoryTitle: {
+    fontSize: 14,
+    fontWeight: "600",
     color: "#1C1C1E",
-    marginBottom: 8,
-  },
-  policyBody: {
-    fontSize: 15,
-    color: "#48484A",
-    lineHeight: 22,
-    marginBottom: 20,
-  },
-  contactButton: { alignItems: "center", padding: 15 },
-  contactButtonText: { color: "#007AFF", fontWeight: "600", fontSize: 15 },
-  versionText: {
     textAlign: "center",
+  },
+  faqText: {
+    fontSize: 15,
+    color: "#1C1C1E",
+    fontWeight: "600",
+    width: "90%",
+  },
+  faqAnswer: {
+    fontSize: 14,
+    color: "#48484A",
+    lineHeight: 20,
+    marginTop: 5,
+    paddingBottom: 18,
+  },
+  emptyFaq: {
+    alignItems: "center",
+    paddingVertical: 30,
+    gap: 10,
+  },
+  emptyFaqText: {
+    fontSize: 15,
     color: "#8E8E93",
-    fontSize: 12,
-    marginTop: 10,
   },
 });

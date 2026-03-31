@@ -2,8 +2,8 @@ import ViewContainer from "@/components/atoms/ViewContainer";
 import ReportCard from "@/components/molecules/ReportCard";
 import { colors } from "@/constants/colors";
 import { MaterialIconType } from "@/constants/types";
+import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
 import { useTranslation } from "react-i18next";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
@@ -58,11 +58,17 @@ const mockReports: Report[] = [
 
 const ReportsList = () => {
   const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
+
   const renderItem = ({ item }: { item: Report }) => <ReportCard item={item} />;
 
   return (
     <ViewContainer>
-      <Text style={styles.title}>{t("My Reports")}</Text>
+      <View style={styles.header}>
+        <Text style={[styles.title, { color: themeColors.text }]}>
+          {t("My Reports")}
+        </Text>
+      </View>
 
       <FlatList
         data={mockReports}
@@ -84,14 +90,14 @@ const ReportsList = () => {
 export default ReportsList;
 
 const styles = StyleSheet.create({
-  title: {
-    marginTop: 10,
-    marginBottom: 25,
-    textAlign: "center",
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#1C1C1E",
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 20,
+    paddingVertical: 25,
   },
+  title: { fontSize: 20, fontWeight: "700", color: "#1C1C1E" },
   listContainer: {
     paddingHorizontal: 20,
     paddingBottom: 40,

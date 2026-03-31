@@ -1,12 +1,13 @@
+import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import {
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 interface ContactCardProps {
@@ -40,6 +41,7 @@ const AddContact = ({
   setIsAdding,
 }: AddContactProps) => {
   const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   const handleAddContact = () => {
     if (newName && newPhone) {
@@ -59,7 +61,7 @@ const AddContact = ({
   return (
     <ScrollView contentContainerStyle={styles.formContainer}>
       <Text style={styles.sectionTitle}>{t("Contact Details")}</Text>
-      <View style={styles.inputCard}>
+      <View style={[styles.inputCard, { backgroundColor: themeColors.card }]}>
         <View style={styles.inputRow}>
           <Ionicons
             name="person-outline"
@@ -68,7 +70,7 @@ const AddContact = ({
             style={styles.inputIcon}
           />
           <TextInput
-            style={styles.textInput}
+            style={[styles.textInput, { color: themeColors.text }]}
             placeholder={t("Full Name")}
             value={newName}
             onChangeText={setNewName}
@@ -82,7 +84,7 @@ const AddContact = ({
             style={styles.inputIcon}
           />
           <TextInput
-            style={styles.textInput}
+            style={[styles.textInput, { color: themeColors.text }]}
             placeholder={t("Phone Number")}
             keyboardType="phone-pad"
             value={newPhone}
@@ -97,7 +99,7 @@ const AddContact = ({
             style={styles.inputIcon}
           />
           <TextInput
-            style={styles.textInput}
+            style={[styles.textInput, { color: themeColors.text }]}
             placeholder={t("Relationship (e.g. Spouse, Doctor)")}
             value={newRelation}
             onChangeText={setNewRelation}

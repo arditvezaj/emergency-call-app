@@ -20,7 +20,7 @@ const MedicalIDRow = ({
     <View style={[styles.dataRow, !isLast && styles.rowBorder]}>
       <Text style={styles.dataLabel}>{t(label)}</Text>
       <Text style={[styles.dataValue, isCritical && styles.criticalValue]}>
-        {value}
+        {t(value)}
       </Text>
     </View>
   );

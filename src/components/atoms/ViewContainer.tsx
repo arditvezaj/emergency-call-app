@@ -1,14 +1,15 @@
-import { colors } from "@/constants/colors";
+import { useAppSelector } from "@/redux/hooks";
 import { StyleSheet } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 const ViewContainer = ({ children }: { children: React.ReactNode }) => {
+  const { themeColors } = useAppSelector((state) => state.theme);
   return (
     <SafeAreaView
       style={[
         styles.container,
         {
-          backgroundColor: colors.bgColor,
+          backgroundColor: themeColors.bgColor,
         },
       ]}
     >

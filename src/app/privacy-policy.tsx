@@ -1,5 +1,6 @@
+import ViewContainer from "@/components/atoms/ViewContainer";
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   ScrollView,
@@ -8,15 +9,17 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 const PrivacyPolicy = () => {
+  const router = useRouter();
   const { t } = useTranslation();
 
+  const backHandler = () => router.back();
+
   return (
-    <SafeAreaView style={styles.container}>
+    <ViewContainer>
       <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton}>
+        <TouchableOpacity style={styles.backButton} onPress={backHandler}>
           <Ionicons name="chevron-back" size={28} color="#1C1C1E" />
         </TouchableOpacity>
         <Text style={styles.title}>{t("Privacy Policy")}</Text>
@@ -71,16 +74,17 @@ const PrivacyPolicy = () => {
             {t("Questions? Email Privacy Team")}
           </Text>
         </TouchableOpacity>
-        <Text style={styles.versionText}>{t("Last Updated")}: April 2026</Text>
+        <Text style={styles.versionText}>
+          {t("Last Updated:")} {t("March")} 2026
+        </Text>
       </ScrollView>
-    </SafeAreaView>
+    </ViewContainer>
   );
 };
 
 export default PrivacyPolicy;
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F8F9FA" },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -89,9 +93,7 @@ const styles = StyleSheet.create({
     paddingVertical: 15,
   },
   title: { fontSize: 20, fontWeight: "700", color: "#1C1C1E" },
-  backButton: {
-    padding: 5,
-  },
+  backButton: { padding: 5, paddingLeft: 0 },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   sectionTitle: {
     fontSize: 14,

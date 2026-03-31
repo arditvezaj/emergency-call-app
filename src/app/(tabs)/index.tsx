@@ -1,27 +1,56 @@
 import ViewContainer from "@/components/atoms/ViewContainer";
 import ServicesList from "@/components/organisms/ServicesList";
 import { colors } from "@/constants/colors";
+import { useAppSelector } from "@/redux/hooks";
 import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { Animated, Easing, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-const EmergencyScreen = () => {
+const Emergency = () => {
   const router = useRouter();
   const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   const handleSOS = () => router.push("/add-report");
+
+  const pulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, {
+          toValue: 1.12,
+          duration: 900,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulse, {
+          toValue: 1,
+          duration: 900,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ]),
+    ).start();
+  }, []);
 
   return (
     <ViewContainer>
       <View style={styles.header}>
-        <Text style={styles.title}>{t("Emergency")}</Text>
+        <Text style={[styles.title, { color: themeColors.text }]}>
+          {t("Emergency")}
+        </Text>
         <Text style={styles.subtitle}>
-          {t("Press the SOS button to alert all emergency contacts immediately.")}
+          {t(
+            "Press the SOS button to alert all emergency contacts immediately.",
+          )}
         </Text>
       </View>
 
       <View style={styles.sosContainer}>
+        <Animated.View style={{ transform: [{ scale: pulse }] }}>
         <TouchableOpacity
           style={styles.sosButton}
           activeOpacity={0.7}
@@ -32,6 +61,7 @@ const EmergencyScreen = () => {
             <Text style={styles.sosText}>{t("REPORT EMERGENCY")}</Text>
           </View>
         </TouchableOpacity>
+        </Animated.View>
       </View>
 
       <Text style={styles.sectionTitle}>{t("Or call directly")}</Text>
@@ -40,7 +70,7 @@ const EmergencyScreen = () => {
   );
 };
 
-export default EmergencyScreen;
+export default Emergency;
 
 const styles = StyleSheet.create({
   header: {
@@ -51,7 +81,6 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 28,
     fontWeight: "800",
-    color: "#1C1C1E",
     marginBottom: 8,
   },
   subtitle: {

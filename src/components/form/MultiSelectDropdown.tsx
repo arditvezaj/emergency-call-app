@@ -132,7 +132,7 @@ const MultiSelectComponent = ({
           labelField="title"
           valueField="id"
           placeholder={t(placeholder || "Select")}
-          value={value as string}
+          value={t(value as string)}
           search={showSearch}
           searchPlaceholder={t(searchPlaceholder)}
           onChange={(item: MultiSelectOption) =>
