@@ -1,4 +1,4 @@
-import ViewContainer from "@/components/atoms/ViewContainer";
+import ViewContainer from "@/components/ui/ViewContainer";
 import { useAppSelector } from "@/redux/hooks";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";

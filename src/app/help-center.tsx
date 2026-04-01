@@ -1,5 +1,5 @@
-import ViewContainer from "@/components/atoms/ViewContainer";
 import Collapsible from "@/components/ui/Collapsible";
+import ViewContainer from "@/components/ui/ViewContainer";
 import { categories, faqs } from "@/constants/helpCenter";
 import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";

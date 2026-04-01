@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import {
   Alert,
   Dimensions,
+  Linking,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -13,14 +14,33 @@ import {
 
 const { width } = Dimensions.get("window");
 
+const EMERGENCY_NUMBERS: Record<string, string> = {
+  Police: "192",
+  Ambulance: "194",
+  Firefighters: "193",
+};
+
 const ServicesList = () => {
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
 
-  const handleCall = (service: string) => {
+  const handleCall = (serviceKey: string) => {
+    const number = EMERGENCY_NUMBERS[serviceKey];
+    const service = t(serviceKey);
     Alert.alert(
-      t("Calling {{service}}", { service }),
-      t("Dialing {{service}} dispatch...", { service }),
+      t(`Call ${serviceKey}`, { service }),
+      t(`You are about to call ${serviceKey} ({{number}}). Proceed?`, {
+        service,
+        number,
+      }),
+      [
+        { text: t("Cancel"), style: "cancel" },
+        {
+          text: t("Call"),
+          style: "destructive",
+          onPress: () => Linking.openURL(`tel:${number}`),
+        },
+      ],
     );
   };
 
@@ -29,7 +49,7 @@ const ServicesList = () => {
       <TouchableOpacity
         style={[styles.serviceCard, { backgroundColor: themeColors.card }]}
         activeOpacity={0.8}
-        onPress={() => handleCall(t("Police"))}
+        onPress={() => handleCall("Police")}
       >
         <View style={[styles.iconContainer, { backgroundColor: "#E8F1FF" }]}>
           <MaterialCommunityIcons
@@ -46,7 +66,7 @@ const ServicesList = () => {
       <TouchableOpacity
         style={[styles.serviceCard, { backgroundColor: themeColors.card }]}
         activeOpacity={0.8}
-        onPress={() => handleCall(t("Ambulance"))}
+        onPress={() => handleCall("Ambulance")}
       >
         <View style={[styles.iconContainer, { backgroundColor: "#FFEBEA" }]}>
           <MaterialCommunityIcons
@@ -63,7 +83,7 @@ const ServicesList = () => {
       <TouchableOpacity
         style={[styles.serviceCard, { backgroundColor: themeColors.card }]}
         activeOpacity={0.8}
-        onPress={() => handleCall(t("Firefighters"))}
+        onPress={() => handleCall("Firefighters")}
       >
         <View style={[styles.iconContainer, { backgroundColor: "#FFF4E6" }]}>
           <MaterialCommunityIcons name="fire-truck" size={32} color="#FF9500" />

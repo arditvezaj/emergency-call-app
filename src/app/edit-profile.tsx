@@ -1,13 +1,13 @@
-import ViewContainer from "@/components/atoms/ViewContainer";
 import ControlledDateTimePicker from "@/components/form/ControlledDateTimePicker";
 import ControlledInput from "@/components/form/ControlledInput";
 import FilesModal from "@/components/form/FilesModal";
 import MultiSelectComponent from "@/components/form/MultiSelectDropdown";
+import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import {
-  allergyTypes,
-  bloodTypes,
-  conditionTypes,
+    allergyTypes,
+    bloodTypes,
+    conditionTypes,
 } from "@/constants/emergencyTypes";
 import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
@@ -17,15 +17,15 @@ import { useState } from "react";
 import { FieldValues, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
-  Alert,
-  Image,
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
+    Alert,
+    Image,
+    KeyboardAvoidingView,
+    Platform,
+    ScrollView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
 } from "react-native";
 
 const EditProfile = () => {

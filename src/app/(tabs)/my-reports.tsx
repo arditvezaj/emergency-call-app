@@ -1,5 +1,5 @@
-import ViewContainer from "@/components/atoms/ViewContainer";
 import ReportCard from "@/components/molecules/ReportCard";
+import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import { MaterialIconType } from "@/constants/types";
 import { useAppSelector } from "@/redux/hooks";
@@ -63,7 +63,7 @@ const ReportsList = () => {
   const renderItem = ({ item }: { item: Report }) => <ReportCard item={item} />;
 
   return (
-    <ViewContainer>
+    <ViewContainer tabScreen>
       <View style={styles.header}>
         <Text style={[styles.title, { color: themeColors.text }]}>
           {t("My Reports")}

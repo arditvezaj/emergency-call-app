@@ -197,5 +197,11 @@
   "To confirm, type ": "Za potvrdu, unesite ",
   "delete": "obriši",
   " in the field below": " u polje ispod",
-  "Type 'delete' to confirm": "Unesite 'obriši' za potvrdu"
+  "Type 'delete' to confirm": "Unesite 'obriši' za potvrdu",
+  "Call Police": "Pozovi policiju",
+  "Call Ambulance": "Pozovi hitnu pomoć",
+  "Call Firefighters": "Pozovi vatrogasce",
+  "You are about to call Police ({{number}}). Proceed?": "Upravo ćete pozvati policiju ({{number}}). Da li želite da nastavite?",
+  "You are about to call Ambulance ({{number}}). Proceed?": "Upravo ćete pozvati hitnu pomoć ({{number}}). Da li želite da nastavite?",
+  "You are about to call Firefighters ({{number}}). Proceed?": "Upravo ćete pozvati vatrogasce ({{number}}). Da li želite da nastavite?"
 }

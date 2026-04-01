@@ -1,5 +1,5 @@
-import ViewContainer from "@/components/atoms/ViewContainer";
 import ServicesList from "@/components/organisms/ServicesList";
+import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import { useAppSelector } from "@/redux/hooks";
 import { Feather } from "@expo/vector-icons";
@@ -44,7 +44,7 @@ const Emergency = () => {
   }, []);
 
   return (
-    <ViewContainer>
+    <ViewContainer tabScreen>
       <View style={styles.header}>
         <Text style={[styles.title, { color: themeColors.text }]}>
           {t("Emergency")}

@@ -197,5 +197,11 @@
   "To confirm, type ": "Për të konfirmuar, shkruaj ",
   "delete": "fshij",
   " in the field below": " në fushën më poshtë",
-  "Type 'delete' to confirm": "Shkruaj 'fshij' për të konfirmuar"
+  "Type 'delete' to confirm": "Shkruaj 'fshij' për të konfirmuar",
+  "Call Police": "Telefono Policinë",
+  "Call Ambulance": "Telefono Ambulancën",
+  "Call Firefighters": "Telefono Zjarrfikësit",
+  "You are about to call Police ({{number}}). Proceed?": "Ju jeni duke telefonuar Policinë ({{number}}). Dëshironi të vazhdoni?",
+  "You are about to call Ambulance ({{number}}). Proceed?": "Ju jeni duke telefonuar Ambulancën ({{number}}). Dëshironi të vazhdoni?",
+  "You are about to call Firefighters ({{number}}). Proceed?": "Ju jeni duke telefonuar Zjarrfikësit ({{number}}). Dëshironi të vazhdoni?"
 }

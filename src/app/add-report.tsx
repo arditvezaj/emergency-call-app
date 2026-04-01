@@ -1,4 +1,4 @@
-import ViewContainer from "@/components/atoms/ViewContainer";
+import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import { emergencyTypes } from "@/constants/emergencyTypes";
 import { useAppSelector } from "@/redux/hooks";

@@ -197,5 +197,11 @@
   "To confirm, type ": "To confirm, type ",
   "delete": "delete",
   " in the field below": " in the field below",
-  "Type 'delete' to confirm": "Type 'delete' to confirm"
+  "Type 'delete' to confirm": "Type 'delete' to confirm",
+  "Call Police": "Call Police",
+  "Call Ambulance": "Call Ambulance",
+  "Call Firefighters": "Call Firefighters",
+  "You are about to call Police ({{number}}). Proceed?": "You are about to call Police ({{number}}). Proceed?",
+  "You are about to call Ambulance ({{number}}). Proceed?": "You are about to call Ambulance ({{number}}). Proceed?",
+  "You are about to call Firefighters ({{number}}). Proceed?": "You are about to call Firefighters ({{number}}). Proceed?"
 }

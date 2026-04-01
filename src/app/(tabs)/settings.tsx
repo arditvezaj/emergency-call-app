@@ -1,10 +1,10 @@
-import ViewContainer from "@/components/atoms/ViewContainer";
 import DeleteAccountComponent from "@/components/molecules/DeleteAccountComponent";
 import SettingItem from "@/components/molecules/SettingsItem";
 import ChangeLanguage from "@/components/organisms/ChangeLanguage";
 import DeleteAccountModal from "@/components/organisms/DeleteAccountModal";
 import EmergencyContactsModal from "@/components/organisms/EmergencyContacts";
 import MedicalIdModal from "@/components/organisms/MedicalIDModal";
+import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { saveTheme } from "@/redux/modules/theme/slice";
@@ -60,7 +60,7 @@ const Settings = () => {
   const initials = firstName?.charAt(0) + lastName?.charAt(0);
 
   return (
-    <ViewContainer>
+    <ViewContainer tabScreen>
       <View style={styles.header}>
         <Text style={[styles.title, { color: themeColors.text }]}>
           {t("Settings")}
