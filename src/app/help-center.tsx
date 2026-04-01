@@ -1,6 +1,7 @@
 import ViewContainer from "@/components/atoms/ViewContainer";
 import Collapsible from "@/components/ui/Collapsible";
 import { categories, faqs } from "@/constants/helpCenter";
+import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -15,10 +16,12 @@ import {
 } from "react-native";
 
 const HelpCenter = () => {
-  const router = useRouter();
-  const { t } = useTranslation();
   const [searchText, setSearchText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
+  const router = useRouter();
+  const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
+
   const backHandler = () => router.back();
 
   const filteredFaqs = faqs.filter((faq) => {
@@ -44,9 +47,11 @@ const HelpCenter = () => {
     <ViewContainer>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={backHandler}>
-          <Ionicons name="chevron-back" size={28} color="#1C1C1E" />
+          <Ionicons name="chevron-back" size={28} color={themeColors.text} />
         </TouchableOpacity>
-        <Text style={styles.title}>{t("BAABBAAB")}</Text>
+        <Text style={[styles.title, { color: themeColors.text }]}>
+          {t("Help Center")}
+        </Text>
         <View style={{ width: 32 }} />
       </View>
 
@@ -54,10 +59,18 @@ const HelpCenter = () => {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <View style={styles.searchContainer}>
+        <View
+          style={[
+            styles.searchContainer,
+            {
+              backgroundColor: themeColors.card,
+              borderColor: themeColors.borderColor,
+            },
+          ]}
+        >
           <Ionicons name="search" size={20} color="#8E8E93" />
           <TextInput
-            style={styles.searchInput}
+            style={[styles.searchInput, { color: themeColors.text }]}
             placeholder={t("How can we help?")}
             placeholderTextColor="#8E8E93"
             value={searchText}
@@ -79,7 +92,12 @@ const HelpCenter = () => {
                 key={cat.id}
                 style={[
                   styles.categoryCard,
-                  isSelected && { borderColor: cat.color },
+                  {
+                    backgroundColor: themeColors.card,
+                    borderColor: isSelected
+                      ? cat.color
+                      : themeColors.borderColor,
+                  },
                 ]}
                 activeOpacity={0.7}
                 onPress={() => handleCategoryPress(cat.id)}
@@ -101,7 +119,7 @@ const HelpCenter = () => {
                 <Text
                   style={[
                     styles.categoryTitle,
-                    isSelected && { color: cat.color },
+                    { color: isSelected ? cat.color : themeColors.text },
                   ]}
                 >
                   {t(cat.title)}
@@ -112,7 +130,7 @@ const HelpCenter = () => {
         </View>
 
         <Text style={styles.sectionTitle}>{t("Popular Questions")}</Text>
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: themeColors.card }]}>
           {filteredFaqs.length === 0 ? (
             <View style={styles.emptyFaq}>
               <Ionicons name="search-outline" size={32} color="#C7C7CC" />
@@ -122,11 +140,20 @@ const HelpCenter = () => {
             filteredFaqs.map((faq, i) => {
               const isLast = i === filteredFaqs.length - 1;
               return (
-                <View key={i} style={!isLast && styles.rowBorder}>
+                <View
+                  key={i}
+                  style={[
+                    !isLast && styles.rowBorder,
+                    { borderBottomColor: themeColors.borderColor },
+                  ]}
+                >
                   <Collapsible
                     header={(isOpen) => (
                       <Text
-                        style={[styles.faqText, isOpen && { color: "#007AFF" }]}
+                        style={[
+                          styles.faqText,
+                          { color: isOpen ? "#007AFF" : themeColors.text },
+                        ]}
                       >
                         {t(faq.question)}
                       </Text>
@@ -154,7 +181,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 15,
   },
-  title: { fontSize: 20, fontWeight: "700", color: "#1C1C1E" },
+  title: { fontSize: 20, fontWeight: "700" },
   backButton: { padding: 5, paddingLeft: 0 },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   sectionTitle: {
@@ -166,23 +193,20 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   card: {
-    backgroundColor: "#FFF",
     borderRadius: 16,
     paddingHorizontal: 16,
     marginBottom: 25,
     elevation: 2,
     shadowOpacity: 0.05,
   },
-  rowBorder: { borderBottomWidth: 1, borderBottomColor: "#F2F2F7" },
+  rowBorder: { borderBottomWidth: 1 },
   searchContainer: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFF",
     padding: 12,
     borderRadius: 12,
     marginBottom: 25,
     borderWidth: 1,
-    borderColor: "#E5E5EA",
   },
   searchInput: { flex: 1, marginLeft: 10, fontSize: 16 },
   grid: {
@@ -193,10 +217,11 @@ const styles = StyleSheet.create({
   },
   categoryCard: {
     width: "48%",
-    backgroundColor: "#FFF",
-    padding: 18,
+    height: 130,
     borderRadius: 16,
     alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
     marginBottom: 15,
     elevation: 2,
     shadowOpacity: 0.05,
@@ -209,23 +234,20 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     justifyContent: "center",
     alignItems: "center",
-    marginBottom: 12,
   },
   categoryTitle: {
     fontSize: 14,
     fontWeight: "600",
-    color: "#1C1C1E",
     textAlign: "center",
   },
   faqText: {
     fontSize: 15,
-    color: "#1C1C1E",
     fontWeight: "600",
     width: "90%",
   },
   faqAnswer: {
     fontSize: 14,
-    color: "#48484A",
+    color: "#8E8E93",
     lineHeight: 20,
     marginTop: 5,
     paddingBottom: 18,

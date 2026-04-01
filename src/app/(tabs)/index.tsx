@@ -6,7 +6,14 @@ import { Feather } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, Easing, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  Animated,
+  Easing,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 const Emergency = () => {
   const router = useRouter();
@@ -51,16 +58,16 @@ const Emergency = () => {
 
       <View style={styles.sosContainer}>
         <Animated.View style={{ transform: [{ scale: pulse }] }}>
-        <TouchableOpacity
-          style={styles.sosButton}
-          activeOpacity={0.7}
-          onPress={handleSOS}
-        >
-          <View style={styles.sosInnerRing}>
-            <Feather name="alert-triangle" size={30} color="#fff" />
-            <Text style={styles.sosText}>{t("REPORT EMERGENCY")}</Text>
-          </View>
-        </TouchableOpacity>
+          <TouchableOpacity
+            style={styles.sosButton}
+            activeOpacity={0.7}
+            onPress={handleSOS}
+          >
+            <View style={styles.sosInnerRing}>
+              <Feather name="alert-triangle" size={30} color="#fff" />
+              <Text style={styles.sosText}>{t("REPORT EMERGENCY")}</Text>
+            </View>
+          </TouchableOpacity>
         </Animated.View>
       </View>
 

@@ -62,7 +62,12 @@ const AddContact = ({
     <ScrollView contentContainerStyle={styles.formContainer}>
       <Text style={styles.sectionTitle}>{t("Contact Details")}</Text>
       <View style={[styles.inputCard, { backgroundColor: themeColors.card }]}>
-        <View style={styles.inputRow}>
+        <View
+          style={[
+            styles.inputRow,
+            { borderBottomColor: themeColors.borderColor },
+          ]}
+        >
           <Ionicons
             name="person-outline"
             size={20}
@@ -72,11 +77,17 @@ const AddContact = ({
           <TextInput
             style={[styles.textInput, { color: themeColors.text }]}
             placeholder={t("Full Name")}
+            placeholderTextColor="#8E8E93"
             value={newName}
             onChangeText={setNewName}
           />
         </View>
-        <View style={styles.inputRow}>
+        <View
+          style={[
+            styles.inputRow,
+            { borderBottomColor: themeColors.borderColor },
+          ]}
+        >
           <Ionicons
             name="call-outline"
             size={20}
@@ -85,6 +96,7 @@ const AddContact = ({
           />
           <TextInput
             style={[styles.textInput, { color: themeColors.text }]}
+            placeholderTextColor="#8E8E93"
             placeholder={t("Phone Number")}
             keyboardType="phone-pad"
             value={newPhone}
@@ -101,6 +113,7 @@ const AddContact = ({
           <TextInput
             style={[styles.textInput, { color: themeColors.text }]}
             placeholder={t("Relationship (e.g. Spouse, Doctor)")}
+            placeholderTextColor="#8E8E93"
             value={newRelation}
             onChangeText={setNewRelation}
           />
@@ -133,7 +146,6 @@ const styles = StyleSheet.create({
     textTransform: "uppercase",
   },
   inputCard: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     paddingHorizontal: 16,
     elevation: 2,
@@ -143,12 +155,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderBottomWidth: 1,
-    borderBottomColor: "#F2F2F7",
     height: 60,
     width: "100%",
   },
   inputIcon: { marginRight: 12 },
-  textInput: { flex: 1, fontSize: 16, color: "#1C1C1E" },
+  textInput: { flex: 1, fontSize: 16 },
   saveButton: {
     backgroundColor: "#007AFF",
     paddingVertical: 15,

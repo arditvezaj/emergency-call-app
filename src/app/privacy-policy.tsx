@@ -1,8 +1,11 @@
 import ViewContainer from "@/components/atoms/ViewContainer";
+import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
+import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -13,17 +16,41 @@ import {
 const PrivacyPolicy = () => {
   const router = useRouter();
   const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   const backHandler = () => router.back();
+
+  const handleEmailPress = async () => {
+    const email = "arditvezaj1@gmail.com";
+    const subject = encodeURIComponent(t("Privacy Policy Question"));
+    const body = encodeURIComponent(
+      t("Hi, I have a question about the privacy policy. Please help."),
+    );
+    const url = `mailto:${email}?subject=${subject}&body=${body}`;
+
+    const canOpen = await Linking.canOpenURL(url);
+    if (canOpen) {
+      await Linking.openURL(url);
+    } else {
+      Alert.alert(
+        t("Unable to open your email"),
+        t(
+          "Please install an email app or configure your device email settings.",
+        ),
+      );
+    }
+  };
 
   return (
     <ViewContainer>
       <View style={styles.header}>
         <TouchableOpacity style={styles.backButton} onPress={backHandler}>
-          <Ionicons name="chevron-back" size={28} color="#1C1C1E" />
+          <Ionicons name="chevron-back" size={28} color={themeColors.text} />
         </TouchableOpacity>
-        <Text style={styles.title}>{t("Privacy Policy")}</Text>
-        <View style={{ width: 28 }} />
+        <Text style={[styles.title, { color: themeColors.text }]}>
+          {t("Privacy Policy")}
+        </Text>
+        <View style={{ width: 32 }} />
       </View>
 
       <ScrollView
@@ -42,15 +69,17 @@ const PrivacyPolicy = () => {
           </Text>
         </View>
 
-        <View style={styles.textCard}>
-          <Text style={styles.policyHeading}>1. {t("Data Collection")}</Text>
+        <View style={[styles.textCard, { backgroundColor: themeColors.card }]}>
+          <Text style={[styles.policyHeading, { color: themeColors.text }]}>
+            1. {t("Data Collection")}
+          </Text>
           <Text style={styles.policyBody}>
             {t(
               "When you use the SOS feature, we collect your GPS coordinates to provide them to emergency responders. This tracking stops immediately once the report is closed.",
             )}
           </Text>
 
-          <Text style={styles.policyHeading}>
+          <Text style={[styles.policyHeading, { color: themeColors.text }]}>
             2. {t("Medical Information")}
           </Text>
           <Text style={styles.policyBody}>
@@ -59,17 +88,20 @@ const PrivacyPolicy = () => {
             )}
           </Text>
 
-          <Text style={styles.policyHeading}>
+          <Text style={[styles.policyHeading, { color: themeColors.text }]}>
             3. {t("Third Party Sharing")}
           </Text>
           <Text style={styles.policyBody}>
             {t(
-              "We share data only with verified emergency dispatch centers (911/112). We do not share data with advertisers or social media platforms.",
+              "We share data only with verified emergency dispatch centers. We do not share data with advertisers or social media platforms.",
             )}
           </Text>
         </View>
 
-        <TouchableOpacity style={styles.contactButton}>
+        <TouchableOpacity
+          style={styles.contactButton}
+          onPress={handleEmailPress}
+        >
           <Text style={styles.contactButtonText}>
             {t("Questions? Email Privacy Team")}
           </Text>
@@ -92,69 +124,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingVertical: 15,
   },
-  title: { fontSize: 20, fontWeight: "700", color: "#1C1C1E" },
+  title: { fontSize: 20, fontWeight: "700" },
   backButton: { padding: 5, paddingLeft: 0 },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: "700",
-    color: "#8E8E93",
-    marginBottom: 12,
-    textTransform: "uppercase",
-    letterSpacing: 0.5,
-  },
-  card: {
-    backgroundColor: "#FFF",
-    borderRadius: 16,
-    paddingHorizontal: 16,
-    marginBottom: 25,
-    elevation: 2,
-    shadowOpacity: 0.05,
-  },
-  rowBorder: { borderBottomWidth: 1, borderBottomColor: "#F2F2F7" },
-  searchContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFF",
-    padding: 12,
-    borderRadius: 12,
-    marginBottom: 25,
-    borderWidth: 1,
-    borderColor: "#E5E5EA",
-  },
-  searchInput: { flex: 1, marginLeft: 10, fontSize: 16 },
-  grid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    marginBottom: 25,
-  },
-  categoryCard: {
-    width: "48%",
-    backgroundColor: "#FFF",
-    padding: 20,
-    borderRadius: 16,
-    alignItems: "center",
-    marginBottom: 15,
-    elevation: 2,
-    shadowOpacity: 0.05,
-  },
-  iconContainer: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    justifyContent: "center",
-    alignItems: "center",
-    marginBottom: 12,
-  },
-  categoryTitle: { fontSize: 14, fontWeight: "600", color: "#1C1C1E" },
-  faqRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 18,
-  },
-  faqText: { fontSize: 15, color: "#1C1C1E", fontWeight: "500" },
   summaryCard: {
     backgroundColor: "#E8F5E9",
     borderRadius: 16,
@@ -180,6 +152,11 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     padding: 20,
     marginBottom: 20,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 2,
   },
   policyHeading: {
     fontSize: 17,
@@ -189,7 +166,7 @@ const styles = StyleSheet.create({
   },
   policyBody: {
     fontSize: 15,
-    color: "#48484A",
+    color: "#8E8E93",
     lineHeight: 22,
     marginBottom: 20,
   },

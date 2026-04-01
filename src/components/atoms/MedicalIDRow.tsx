@@ -1,3 +1,4 @@
+import { useAppSelector } from "@/redux/hooks";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -15,10 +16,19 @@ const MedicalIDRow = ({
   isLast,
 }: MedicalIDRowProps) => {
   const { t } = useTranslation();
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   return (
-    <View style={[styles.dataRow, !isLast && styles.rowBorder]}>
-      <Text style={styles.dataLabel}>{t(label)}</Text>
+    <View
+      style={[
+        styles.dataRow,
+        !isLast && styles.rowBorder,
+        { borderBottomColor: themeColors.borderColor },
+      ]}
+    >
+      <Text style={[styles.dataLabel, { color: themeColors.text }]}>
+        {t(label)}
+      </Text>
       <Text style={[styles.dataValue, isCritical && styles.criticalValue]}>
         {t(value)}
       </Text>

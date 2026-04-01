@@ -73,7 +73,7 @@ export const faqs: FAQItem[] = [
   {
     question: "Is my data shared with police?",
     answer:
-      "Your data is only shared with verified emergency dispatch centers (911/112). We do not share data with law enforcement or any third party unless legally required.",
+      "Your data is only shared with verified emergency dispatch centers. We do not share data with law enforcement or any third party unless legally required.",
     categoryId: "4",
   },
   {

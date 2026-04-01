@@ -1,6 +1,8 @@
 import ViewContainer from "@/components/atoms/ViewContainer";
+import DeleteAccountComponent from "@/components/molecules/DeleteAccountComponent";
 import SettingItem from "@/components/molecules/SettingsItem";
 import ChangeLanguage from "@/components/organisms/ChangeLanguage";
+import DeleteAccountModal from "@/components/organisms/DeleteAccountModal";
 import EmergencyContactsModal from "@/components/organisms/EmergencyContacts";
 import MedicalIdModal from "@/components/organisms/MedicalIDModal";
 import { colors } from "@/constants/colors";
@@ -26,12 +28,13 @@ const LANGUAGES = [
 ];
 
 const Settings = () => {
-  const [notifications, setNotifications] = useState(true);
+  // const [notifications, setNotifications] = useState(true);
   const [locationSharing, setLocationSharing] = useState(true);
   const [langModalVisible, setLangModalVisible] = useState(false);
   const [medicalIdVisible, setMedicalIdVisible] = useState(false);
   const [emergencyContactsVisible, setEmergencyContactsVisible] =
     useState(false);
+  const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const dispatch = useAppDispatch();
   const router = useRouter();
   const { mode, themeColors } = useAppSelector((state) => state.theme);
@@ -43,6 +46,10 @@ const Settings = () => {
 
   const toggleTheme = () =>
     dispatch(saveTheme(mode === "dark" ? "light" : "dark"));
+  const toggleDeleteAccountModal = () =>
+    setShowDeleteAccountModal((prev: boolean) => !prev);
+
+  const logoutHandler = () => {};
 
   const editProfileHandler = () => router.push("/edit-profile");
   const helpCenterHandler = () => router.push("/help-center");
@@ -103,7 +110,7 @@ const Settings = () => {
             label={t("Medical ID")}
             onPress={() => setMedicalIdVisible(true)}
           />
-          <SettingItem
+          {/* <SettingItem
             icon="location"
             color="#007AFF"
             bgColor="#E8F1FF"
@@ -112,12 +119,12 @@ const Settings = () => {
             value={locationSharing}
             onPress={() => setLocationSharing(!locationSharing)}
             isLast={true}
-          />
+          /> */}
         </View>
 
         <Text style={styles.sectionTitle}>{t("App Preferences")}</Text>
         <View style={[styles.card, { backgroundColor: themeColors.card }]}>
-          <SettingItem
+          {/* <SettingItem
             icon="notifications"
             color="#5E5CE6"
             bgColor="#EFEFFB"
@@ -125,7 +132,7 @@ const Settings = () => {
             type="switch"
             value={notifications}
             onPress={() => setNotifications(!notifications)}
-          />
+          /> */}
           <SettingItem
             icon="moon"
             color="#1C1C1E"
@@ -176,9 +183,9 @@ const Settings = () => {
             color="#34C759"
             bgColor="#E8F5E9"
             label={t("Privacy Policy")}
-            isLast={true}
             onPress={privacyPolicyHandler}
           />
+          <DeleteAccountComponent toggleModal={toggleDeleteAccountModal} />
         </View>
 
         <TouchableOpacity
@@ -186,7 +193,6 @@ const Settings = () => {
             styles.logoutCard,
             {
               backgroundColor: themeColors.card,
-              // borderColor: themeColors.borderColor,
             },
           ]}
           activeOpacity={0.8}
@@ -208,6 +214,12 @@ const Settings = () => {
       <EmergencyContactsModal
         visible={emergencyContactsVisible}
         onClose={() => setEmergencyContactsVisible(false)}
+      />
+      <DeleteAccountModal
+        personalNumber={"1234567890"}
+        showDeleteAccountModal={showDeleteAccountModal}
+        toggleDeleteAccountModal={toggleDeleteAccountModal}
+        logoutHandler={logoutHandler}
       />
     </ViewContainer>
   );
@@ -300,8 +312,8 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     paddingVertical: 16,
     marginTop: 10,
-    borderWidth: 1,
-    borderColor: "#FFEBEA",
+    borderWidth: 2,
+    borderColor: colors.primary + "50",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.05,
@@ -345,7 +357,6 @@ const styles = StyleSheet.create({
   langLabel: {
     fontSize: 16,
     fontWeight: "500",
-    color: "#1C1C1E",
   },
   langValue: {
     fontSize: 15,

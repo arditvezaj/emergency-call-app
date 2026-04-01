@@ -1,3 +1,4 @@
+import { useAppSelector } from "@/redux/hooks";
 import { formatDate } from "@/utils/date-utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
@@ -17,20 +18,21 @@ interface MedicalIdModalProps {
   onClose: () => void;
 }
 
+const medicalData = {
+  name: "John Doe",
+  dob: "1992-01-15",
+  bloodType: "0+",
+  weight: "84 kg",
+  height: "180 cm",
+  allergies: "Nuts",
+  medications: "Albuterol",
+  conditions: "Asthma",
+  organDonor: "Yes",
+};
+
 const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
   const { t } = useTranslation();
-
-  const medicalData = {
-    name: "John Doe",
-    dob: "1992-01-15",
-    bloodType: "0+",
-    weight: "84 kg",
-    height: "180 cm",
-    allergies: "Nuts",
-    medications: "Albuterol",
-    conditions: "Asthma",
-    organDonor: "Yes",
-  };
+  const { themeColors } = useAppSelector((state) => state.theme);
 
   return (
     <Modal
@@ -39,11 +41,26 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
       presentationStyle="pageSheet"
       onRequestClose={onClose}
     >
-      <SafeAreaView style={styles.modalContainer}>
-        <View style={styles.header}>
+      <SafeAreaView
+        style={[
+          styles.modalContainer,
+          { backgroundColor: themeColors.bgColor },
+        ]}
+      >
+        <View
+          style={[
+            styles.header,
+            {
+              backgroundColor: themeColors.bgColor,
+              borderBottomColor: themeColors.borderColor,
+            },
+          ]}
+        >
           <View style={styles.headerTitleContainer}>
-            <Ionicons name="medical" size={22} color="#000" />
-            <Text style={styles.headerTitle}>{t("Medical ID")}</Text>
+            <Ionicons name="medical" size={22} color={themeColors.text} />
+            <Text style={[styles.headerTitle, { color: themeColors.text }]}>
+              {t("Medical ID")}
+            </Text>
           </View>
           <TouchableOpacity style={styles.closeButton} onPress={onClose}>
             <Text style={styles.closeText}>{t("Close")}</Text>
@@ -61,7 +78,9 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
                   medicalData.name.split(" ")[1].charAt(0)}
               </Text>
             </View>
-            <Text style={styles.profileName}>{medicalData.name}</Text>
+            <Text style={[styles.profileName, { color: themeColors.text }]}>
+              {medicalData.name}
+            </Text>
             <Text style={styles.profileDob}>
               {medicalData.dob ? formatDate(medicalData.dob) : ""} (
               {new Date().getFullYear() -
@@ -71,7 +90,7 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
           </View>
 
           <Text style={styles.sectionTitle}>{t("Medical Conditions")}</Text>
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <MedicalIDRow label="Conditions" value={medicalData.conditions} />
             <MedicalIDRow
               label="Allergies"
@@ -86,7 +105,7 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
           </View>
 
           <Text style={styles.sectionTitle}>{t("Physical Details")}</Text>
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <MedicalIDRow
               label="Blood type"
               value={medicalData.bloodType}
@@ -101,7 +120,7 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
           </View>
 
           <Text style={styles.sectionTitle}>{t("Other")}</Text>
-          <View style={styles.card}>
+          <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <MedicalIDRow
               label="Organ Donor"
               value={medicalData.organDonor}
@@ -119,7 +138,6 @@ export default MedicalIdModal;
 const styles = StyleSheet.create({
   modalContainer: {
     flex: 1,
-    backgroundColor: "#F8F9FA",
   },
   header: {
     flexDirection: "row",
@@ -127,9 +145,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: "#F8F9FA",
     borderBottomWidth: 1,
-    borderBottomColor: "#E5E5EA",
   },
   headerTitleContainer: {
     flexDirection: "row",
@@ -174,7 +190,6 @@ const styles = StyleSheet.create({
   profileName: {
     fontSize: 20,
     fontWeight: "700",
-    color: "#1C1C1E",
     marginBottom: 4,
   },
   profileDob: {
@@ -191,7 +206,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   card: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     paddingHorizontal: 16,
     marginBottom: 24,
