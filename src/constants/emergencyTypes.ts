@@ -1,0 +1,60 @@
+import { colors } from "./colors";
+import { MaterialIconType } from "./types";
+
+export const emergencyTypes: {
+  id: string;
+  label: string;
+  icon: MaterialIconType;
+  color: string;
+}[] = [
+  { id: "crash", label: "Car Crash", icon: "car-emergency", color: "#FF9500" },
+  {
+    id: "medical",
+    label: "Medical",
+    icon: "medical-bag",
+    color: colors.primary,
+  },
+  { id: "fire", label: "Fire", icon: "fire", color: "#FF453A" },
+  { id: "violence", label: "Violence", icon: "run-fast", color: "#5E5CE6" },
+  { id: "rescue", label: "Rescue", icon: "lifebuoy", color: "#34C759" },
+  { id: "other", label: "Other", icon: "alert-circle", color: "#8E8E93" },
+];
+
+export const bloodTypes = [
+  { id: "0+", title: "0+" },
+  { id: "0-", title: "0-" },
+  { id: "A+", title: "A+" },
+  { id: "A-", title: "A-" },
+  { id: "B+", title: "B+" },
+  { id: "B-", title: "B-" },
+  { id: "AB+", title: "AB+" },
+  { id: "AB-", title: "AB-" },
+  { id: "Unknown", title: "Unknown" },
+];
+
+export const allergyTypes = [
+  { id: "Penicillin", title: "Penicillin" },
+  { id: "Aspirin", title: "Aspirin" },
+  { id: "Latex", title: "Latex" },
+  { id: "Nuts", title: "Nuts" },
+  { id: "Shellfish", title: "Shellfish" },
+  { id: "Dairy", title: "Dairy" },
+  { id: "Eggs", title: "Eggs" },
+  { id: "Soy", title: "Soy" },
+  { id: "Wheat", title: "Wheat" },
+  { id: "Pollen", title: "Pollen" },
+  { id: "Bee Stings", title: "Bee Stings" },
+  { id: "None", title: "None" },
+];
+
+export const conditionTypes = [
+  { id: "Asthma", title: "Asthma" },
+  { id: "Diabetes", title: "Diabetes" },
+  { id: "Heart Disease", title: "Heart Disease" },
+  { id: "Epilepsy", title: "Epilepsy" },
+  { id: "Hypertension", title: "Hypertension" },
+  { id: "Celiac Disease", title: "Celiac Disease" },
+  { id: "Arthritis", title: "Arthritis" },
+  { id: "Thyroid Disorder", title: "Thyroid Disorder" },
+  { id: "None", title: "None" },
+];
