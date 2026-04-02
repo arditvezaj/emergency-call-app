@@ -1,6 +1,6 @@
 import { emergencyTypes } from "@/constants/emergencyTypes";
 import { useAppSelector } from "@/redux/hooks";
-import { formatDate } from "@/utils/date-utils";
+import { formatDate, formatHour } from "@/utils/date-utils";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
@@ -38,19 +38,25 @@ const ReportDetailsModal = ({ item, showModal, toggleModal }: Props) => {
       title="Report Details"
     >
       <ScrollView>
-        {/* Hero banner */}
-        <View
-          style={[styles.hero, { backgroundColor: `${iconColor}12` }]}
-        >
+        <View style={[styles.hero, { backgroundColor: `${iconColor}12` }]}>
           <View style={[styles.heroAccent, { backgroundColor: iconColor }]} />
-          <View style={[styles.heroIconWrap, { backgroundColor: `${iconColor}22` }]}>
-            <MaterialCommunityIcons name={iconName} size={26} color={iconColor} />
+          <View
+            style={[styles.heroIconWrap, { backgroundColor: `${iconColor}22` }]}
+          >
+            <MaterialCommunityIcons
+              name={iconName}
+              size={26}
+              color={iconColor}
+            />
           </View>
           <View style={styles.heroContent}>
-            <Text style={[styles.heroTitle, { color: themeColors.text }]} numberOfLines={1}>
+            <Text
+              style={[styles.heroTitle, { color: themeColors.text }]}
+              numberOfLines={1}
+            >
               {t(item.emergencyType)}
             </Text>
-            <Text style={styles.heroSub}>{formatDate(item.createdAt)}</Text>
+            {/* <Text style={styles.heroSub}>{formatDate(item.createdAt)}</Text> */}
           </View>
           <View
             style={[
@@ -75,8 +81,28 @@ const ReportDetailsModal = ({ item, showModal, toggleModal }: Props) => {
           </View>
         </View>
 
-        {/* Info rows */}
         <View style={[styles.infoCard, { backgroundColor: themeColors.card }]}>
+          <View style={styles.infoRow}>
+            <View
+              style={[styles.infoIconBox, { backgroundColor: "#34C75918" }]}
+            >
+              <Ionicons name="pricetag-outline" size={16} color="#34C759" />
+            </View>
+            <View style={styles.infoTextGroup}>
+              <Text style={styles.infoLabel}>{t("Report ID")}</Text>
+              <Text style={[styles.infoValue, { color: themeColors.text }]}>
+                {item.id}
+              </Text>
+            </View>
+          </View>
+
+          <View
+            style={[
+              styles.divider,
+              { backgroundColor: themeColors.borderColor },
+            ]}
+          />
+
           <View style={styles.infoRow}>
             <View
               style={[styles.infoIconBox, { backgroundColor: "#007AFF18" }]}
@@ -84,9 +110,11 @@ const ReportDetailsModal = ({ item, showModal, toggleModal }: Props) => {
               <Ionicons name="calendar-outline" size={16} color="#007AFF" />
             </View>
             <View style={styles.infoTextGroup}>
-              <Text style={styles.infoLabel}>{t("Date")}</Text>
+              <Text style={styles.infoLabel}>{t("Date & Time")}</Text>
               <Text style={[styles.infoValue, { color: themeColors.text }]}>
-                {formatDate(item.createdAt)}
+                {formatDate(item.createdAt) +
+                  " - " +
+                  formatHour(item.createdAt)}
               </Text>
             </View>
           </View>
@@ -111,50 +139,40 @@ const ReportDetailsModal = ({ item, showModal, toggleModal }: Props) => {
               </Text>
             </View>
           </View>
-
-          <View
-            style={[
-              styles.divider,
-              { backgroundColor: themeColors.borderColor },
-            ]}
-          />
-
-          <View style={styles.infoRow}>
-            <View
-              style={[styles.infoIconBox, { backgroundColor: "#34C75918" }]}
-            >
-              <Ionicons name="pricetag-outline" size={16} color="#34C759" />
-            </View>
-            <View style={styles.infoTextGroup}>
-              <Text style={styles.infoLabel}>{t("Report ID")}</Text>
-              <Text style={[styles.infoValue, { color: themeColors.text }]}>
-                #{item.id}
-              </Text>
-            </View>
-          </View>
         </View>
 
-        {/* Details section */}
         {!!item.details && (
-          <View
-            style={[styles.detailsCard, { backgroundColor: themeColors.card }]}
-          >
-            <View style={styles.detailsHeader}>
-              <View
-                style={[styles.infoIconBox, { backgroundColor: "#5E5CE618" }]}
-              >
-                <Ionicons
-                  name="document-text-outline"
-                  size={16}
-                  color="#5E5CE6"
-                />
+          <>
+            <View
+              style={[
+                styles.divider,
+                { backgroundColor: themeColors.borderColor },
+              ]}
+            />
+
+            <View
+              style={[
+                styles.detailsCard,
+                { backgroundColor: themeColors.card },
+              ]}
+            >
+              <View style={styles.detailsHeader}>
+                <View
+                  style={[styles.infoIconBox, { backgroundColor: "#5E5CE618" }]}
+                >
+                  <Ionicons
+                    name="document-text-outline"
+                    size={16}
+                    color="#5E5CE6"
+                  />
+                </View>
+                <Text style={styles.infoLabel}>{t("Additional Details")}</Text>
               </View>
-              <Text style={styles.infoLabel}>{t("Additional Details")}</Text>
+              <Text style={[styles.detailsText, { color: themeColors.text }]}>
+                {item.details}
+              </Text>
             </View>
-            <Text style={[styles.detailsText, { color: themeColors.text }]}>
-              {item.details}
-            </Text>
-          </View>
+          </>
         )}
       </ScrollView>
     </ModalContainer>

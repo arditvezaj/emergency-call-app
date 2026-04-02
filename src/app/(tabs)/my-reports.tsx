@@ -17,44 +17,48 @@ interface Report {
   details: string;
 }
 
-// const mockReports: Report[] = [
-//   {
-//     id: "1",
-//     type: "Car Crash",
-//     date: "Today, 14:30",
-//     location: "123 Main St, Springfield",
-//     status: "Active",
-//     icon: "car-emergency",
-//     color: "#FF9500",
-//   },
-//   {
-//     id: "2",
-//     type: "Medical",
-//     date: "Oct 12, 2023 - 09:15",
-//     location: "45 Elm St, Springfield",
-//     status: "Resolved",
-//     icon: "medical-bag",
-//     color: colors.primary,
-//   },
-//   {
-//     id: "3",
-//     type: "Rescue",
-//     date: "Sep 04, 2023 - 18:45",
-//     location: "State Park Trail 4",
-//     status: "Resolved",
-//     icon: "lifebuoy",
-//     color: "#34C759",
-//   },
-//   {
-//     id: "4",
-//     type: "Fire",
-//     date: "Jul 22, 2023 - 02:10",
-//     location: "890 Oak Ave, Springfield",
-//     status: "Resolved",
-//     icon: "fire",
-//     color: "#FF453A",
-//   },
-// ];
+const mockReports: Report[] = [
+  {
+    id: "1",
+    emergencyType: "Car Crash",
+    createdAt: "Today, 14:30",
+    locationAddress: "123 Main St, Springfield",
+    status: "Active",
+    details: "Details of the report",
+    latitude: 37.7749,
+    longitude: -122.4194,
+  },
+  {
+    id: "2",
+    emergencyType: "Medical",
+    createdAt: "Oct 12, 2023 - 09:15",
+    locationAddress: "45 Elm St, Springfield",
+    status: "Resolved",
+    details: "Details of the report",
+    latitude: 37.7749,
+    longitude: -122.4194,
+  },
+  {
+    id: "3",
+    emergencyType: "Rescue",
+    createdAt: "Sep 04, 2023 - 18:45",
+    locationAddress: "State Park Trail 4",
+    status: "Resolved",
+    details: "Details of the report",
+    latitude: 37.7749,
+    longitude: -122.4194,
+  },
+  {
+    id: "4",
+    emergencyType: "Fire",
+    createdAt: "Jul 22, 2023 - 02:10",
+    locationAddress: "890 Oak Ave, Springfield",
+    status: "Resolved",
+    details: "Details of the report",
+    latitude: 37.7749,
+    longitude: -122.4194,
+  },
+];
 
 const ReportsList = () => {
   const { t } = useTranslation();

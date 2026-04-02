@@ -49,7 +49,7 @@ const Settings = () => {
   const toggleDeleteAccountModal = () =>
     setShowDeleteAccountModal((prev: boolean) => !prev);
 
-  const logoutHandler = () => {};
+  const logoutHandler = () => router.push("/login");
 
   const editProfileHandler = () => router.push("/edit-profile");
   const helpCenterHandler = () => router.push("/help-center");
@@ -189,6 +189,7 @@ const Settings = () => {
         </View>
 
         <TouchableOpacity
+          onPress={logoutHandler}
           style={[
             styles.logoutCard,
             {
