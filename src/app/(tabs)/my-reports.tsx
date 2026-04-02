@@ -1,65 +1,73 @@
 import ReportCard from "@/components/molecules/ReportCard";
 import ViewContainer from "@/components/ui/ViewContainer";
-import { colors } from "@/constants/colors";
-import { MaterialIconType } from "@/constants/types";
 import { useAppSelector } from "@/redux/hooks";
+import { useGetReportsQuery } from "@/redux/services/reports/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 
 interface Report {
   id: string;
-  type: string;
-  date: string;
-  location: string;
+  emergencyType: string;
+  createdAt: string;
+  latitude: number;
+  longitude: number;
+  locationAddress: string;
   status: string;
-  icon: MaterialIconType;
-  color: string;
+  details: string;
 }
 
-const mockReports: Report[] = [
-  {
-    id: "1",
-    type: "Car Crash",
-    date: "Today, 14:30",
-    location: "123 Main St, Springfield",
-    status: "Active",
-    icon: "car-emergency",
-    color: "#FF9500",
-  },
-  {
-    id: "2",
-    type: "Medical",
-    date: "Oct 12, 2023 - 09:15",
-    location: "45 Elm St, Springfield",
-    status: "Resolved",
-    icon: "medical-bag",
-    color: colors.primary,
-  },
-  {
-    id: "3",
-    type: "Rescue",
-    date: "Sep 04, 2023 - 18:45",
-    location: "State Park Trail 4",
-    status: "Resolved",
-    icon: "lifebuoy",
-    color: "#34C759",
-  },
-  {
-    id: "4",
-    type: "Fire",
-    date: "Jul 22, 2023 - 02:10",
-    location: "890 Oak Ave, Springfield",
-    status: "Resolved",
-    icon: "fire",
-    color: "#FF453A",
-  },
-];
+// const mockReports: Report[] = [
+//   {
+//     id: "1",
+//     type: "Car Crash",
+//     date: "Today, 14:30",
+//     location: "123 Main St, Springfield",
+//     status: "Active",
+//     icon: "car-emergency",
+//     color: "#FF9500",
+//   },
+//   {
+//     id: "2",
+//     type: "Medical",
+//     date: "Oct 12, 2023 - 09:15",
+//     location: "45 Elm St, Springfield",
+//     status: "Resolved",
+//     icon: "medical-bag",
+//     color: colors.primary,
+//   },
+//   {
+//     id: "3",
+//     type: "Rescue",
+//     date: "Sep 04, 2023 - 18:45",
+//     location: "State Park Trail 4",
+//     status: "Resolved",
+//     icon: "lifebuoy",
+//     color: "#34C759",
+//   },
+//   {
+//     id: "4",
+//     type: "Fire",
+//     date: "Jul 22, 2023 - 02:10",
+//     location: "890 Oak Ave, Springfield",
+//     status: "Resolved",
+//     icon: "fire",
+//     color: "#FF453A",
+//   },
+// ];
 
 const ReportsList = () => {
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
+  const { data: reports, isLoading } = useGetReportsQuery({});
 
+  if (isLoading) {
+    return (
+      <View>
+        <Text>Loading...</Text>
+      </View>
+    );
+  }
   const renderItem = ({ item }: { item: Report }) => <ReportCard item={item} />;
 
   return (
@@ -71,7 +79,7 @@ const ReportsList = () => {
       </View>
 
       <FlatList
-        data={mockReports}
+        data={reports.data || []}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.listContainer}

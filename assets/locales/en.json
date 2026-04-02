@@ -203,5 +203,10 @@
   "Call Firefighters": "Call Firefighters",
   "You are about to call Police ({{number}}). Proceed?": "You are about to call Police ({{number}}). Proceed?",
   "You are about to call Ambulance ({{number}}). Proceed?": "You are about to call Ambulance ({{number}}). Proceed?",
-  "You are about to call Firefighters ({{number}}). Proceed?": "You are about to call Firefighters ({{number}}). Proceed?"
+  "You are about to call Firefighters ({{number}}). Proceed?": "You are about to call Firefighters ({{number}}). Proceed?",
+  "Report Details": "Report Details",
+  "Date": "Date",
+  "Location": "Location",
+  "Report ID": "Report ID",
+  "Additional Details": "Additional Details"
 }

@@ -203,5 +203,10 @@
   "Call Firefighters": "Pozovi vatrogasce",
   "You are about to call Police ({{number}}). Proceed?": "Upravo ćete pozvati policiju ({{number}}). Da li želite da nastavite?",
   "You are about to call Ambulance ({{number}}). Proceed?": "Upravo ćete pozvati hitnu pomoć ({{number}}). Da li želite da nastavite?",
-  "You are about to call Firefighters ({{number}}). Proceed?": "Upravo ćete pozvati vatrogasce ({{number}}). Da li želite da nastavite?"
+  "You are about to call Firefighters ({{number}}). Proceed?": "Upravo ćete pozvati vatrogasce ({{number}}). Da li želite da nastavite?",
+  "Report Details": "Detalji Izveštaja",
+  "Date": "Datum",
+  "Location": "Lokacija",
+  "Report ID": "ID Izveštaja",
+  "Additional Details": "Dodatni Detalji"
 }

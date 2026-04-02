@@ -203,5 +203,10 @@
   "Call Firefighters": "Telefono Zjarrfikësit",
   "You are about to call Police ({{number}}). Proceed?": "Ju jeni duke telefonuar Policinë ({{number}}). Dëshironi të vazhdoni?",
   "You are about to call Ambulance ({{number}}). Proceed?": "Ju jeni duke telefonuar Ambulancën ({{number}}). Dëshironi të vazhdoni?",
-  "You are about to call Firefighters ({{number}}). Proceed?": "Ju jeni duke telefonuar Zjarrfikësit ({{number}}). Dëshironi të vazhdoni?"
+  "You are about to call Firefighters ({{number}}). Proceed?": "Ju jeni duke telefonuar Zjarrfikësit ({{number}}). Dëshironi të vazhdoni?",
+  "Report Details": "Detajet e Raportit",
+  "Date": "Data",
+  "Location": "Vendndodhja",
+  "Report ID": "ID e Raportit",
+  "Additional Details": "Detaje Shtesë"
 }

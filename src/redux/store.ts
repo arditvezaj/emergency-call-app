@@ -2,12 +2,12 @@ import { configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
 // import authReducer from "./modules/auth/slice";
 import themeReducer from "./modules/theme/slice";
-// import { apiSlice } from "./services/api-slice";
+import { baseApi } from "./services/api-slice";
 // import storageReducer from "./services/storage/api";
 
 export const store = configureStore({
   reducer: {
-    // [apiSlice.reducerPath]: apiSlice.reducer,
+    [baseApi.reducerPath]: baseApi.reducer,
     // auth: authReducer,
     theme: themeReducer,
     // storage: storageReducer,
@@ -30,8 +30,7 @@ export const store = configureStore({
         // Ignore these paths in the state
         ignoredPaths: ["api.queries"],
       },
-    }),
-  // .concat(apiSlice.middleware),
+    }).concat(baseApi.middleware),
   devTools: true,
 });
 

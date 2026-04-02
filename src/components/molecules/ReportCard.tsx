@@ -1,73 +1,94 @@
-import { colors } from "@/constants/colors";
-import { MaterialIconType } from "@/constants/types";
+import { emergencyTypes } from "@/constants/emergencyTypes";
 import { useAppSelector } from "@/redux/hooks";
+import { formatDate } from "@/utils/date-utils";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import ReportDetailsModal from "./ReportDetailsModal";
 
 interface Report {
   id: string;
-  type: string;
-  date: string;
-  location: string;
+  emergencyType: string;
+  createdAt: string;
+  latitude: number;
+  longitude: number;
+  locationAddress: string;
   status: string;
-  icon: MaterialIconType;
-  color: string;
+  details: string;
 }
 
 const ReportCard = ({ item }: { item: Report }) => {
+  const [showModal, setShowModal] = useState(false);
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
   const isActive = item.status === "Active";
+  const typeInfo = emergencyTypes.find((e) => e.label === item.emergencyType);
 
   return (
-    <TouchableOpacity
-      style={[styles.card, { backgroundColor: themeColors.card }]}
-      activeOpacity={0.8}
-    >
-      <View
-        style={[styles.iconContainer, { backgroundColor: `${item.color}15` }]}
+    <>
+      <TouchableOpacity
+        style={[styles.card, { backgroundColor: themeColors.card }]}
+        activeOpacity={0.8}
+        onPress={() => setShowModal(true)}
       >
-        <MaterialCommunityIcons name={item.icon} size={28} color={item.color} />
-      </View>
-
-      <View style={styles.detailsContainer}>
-        <Text style={[styles.reportType, { color: themeColors.text }]}>
-          {t(item.type)}
-        </Text>
-        <Text style={styles.reportDate}>{item.date}</Text>
-        <View style={styles.locationRow}>
-          <Ionicons name="location-outline" size={14} color="#8E8E93" />
-          <Text style={styles.reportLocation} numberOfLines={1}>
-            {item.location}
-          </Text>
-        </View>
-      </View>
-
-      <View style={styles.statusContainer}>
         <View
           style={[
-            styles.statusBadge,
-            isActive ? styles.badgeActive : styles.badgeResolved,
+            styles.iconContainer,
+            { backgroundColor: `${typeInfo?.color}15` },
           ]}
         >
-          <Text
+          <MaterialCommunityIcons
+            name={typeInfo?.icon ?? "alert-circle"}
+            size={28}
+            color={typeInfo?.color ?? "#8E8E93"}
+          />
+        </View>
+
+        <View style={styles.detailsContainer}>
+          <Text style={[styles.reportType, { color: themeColors.text }]}>
+            {t(item.emergencyType)}
+          </Text>
+          <Text style={styles.reportDate}>{formatDate(item.createdAt)}</Text>
+          <View style={styles.locationRow}>
+            <Ionicons name="location-outline" size={14} color="#8E8E93" />
+            <Text style={styles.reportLocation} numberOfLines={1}>
+              {item.locationAddress}
+            </Text>
+          </View>
+        </View>
+
+        <View style={styles.statusContainer}>
+          <View
             style={[
-              styles.statusText,
-              isActive ? styles.statusTextActive : styles.statusTextResolved,
+              styles.statusBadge,
+              isActive ? styles.badgeActive : styles.badgeResolved,
             ]}
           >
-            {t(item.status)}
-          </Text>
+            <Text
+              style={[
+                styles.statusText,
+                isActive ? styles.statusTextActive : styles.statusTextResolved,
+              ]}
+            >
+              {t(item.status)}
+            </Text>
+          </View>
+          <Ionicons
+            name="chevron-forward"
+            size={20}
+            color="#C7C7CC"
+            style={{ marginTop: 8 }}
+          />
         </View>
-        <Ionicons
-          name="chevron-forward"
-          size={20}
-          color="#C7C7CC"
-          style={{ marginTop: 8 }}
-        />
-      </View>
-    </TouchableOpacity>
+      </TouchableOpacity>
+
+      <ReportDetailsModal
+        item={item}
+        showModal={showModal}
+        toggleModal={() => setShowModal(false)}
+      />
+    </>
   );
 };
 
@@ -131,7 +152,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
   },
   badgeActive: {
-    backgroundColor: "#FFEBEA",
+    backgroundColor: "#FFF4E6",
   },
   badgeResolved: {
     backgroundColor: "#E8F5E9",
@@ -141,7 +162,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
   },
   statusTextActive: {
-    color: colors.primary,
+    color: "#FF9500",
   },
   statusTextResolved: {
     color: "#34C759",

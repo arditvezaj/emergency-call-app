@@ -2,6 +2,7 @@ import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import { emergencyTypes } from "@/constants/emergencyTypes";
 import { useAppSelector } from "@/redux/hooks";
+import { useCreateReportMutation } from "@/redux/services/reports/api";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Location from "expo-location";
 import { useRouter } from "expo-router";
@@ -21,13 +22,16 @@ import {
 } from "react-native";
 
 const ReportEmergency = () => {
-  const { t } = useTranslation();
+  const [latitude, setLatitude] = useState(0);
+  const [longitude, setLongitude] = useState(0);
   const [locationAddress, setLocationAddress] = useState("");
   const [loadingLocation, setLoadingLocation] = useState(true);
-  const [selectedType, setSelectedType] = useState<null | string>(null);
+  const [emergencyType, setEmergencyType] = useState<null | string>(null);
   const [details, setDetails] = useState("");
   const router = useRouter();
+  const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
+  const [sendReport] = useCreateReportMutation();
 
   useEffect(() => {
     (async () => {
@@ -49,13 +53,19 @@ const ReportEmergency = () => {
         });
 
         if (geocode.length > 0) {
-          const { street, city, region } = geocode[0];
+          const { street, city, region, formattedAddress } = geocode[0];
+
           setLocationAddress(
-            `${street || "Unknown Street"}, ${city || region}`,
+            formattedAddress || `${street}, ${city}, ${region}`,
           );
+          setLongitude(location.coords.longitude);
+
+          setLatitude(location.coords.latitude);
         } else {
+          setLongitude(location.coords.longitude);
+          setLatitude(location.coords.latitude);
           setLocationAddress(
-            `${location.coords.latitude.toFixed(4)}, ${location.coords.longitude.toFixed(4)}`,
+            `${location.coords.latitude}, ${location.coords.longitude}`,
           );
         }
       } catch (error) {
@@ -66,15 +76,28 @@ const ReportEmergency = () => {
     })();
   }, []);
 
-  const handleSendReport = () => {
-    if (!selectedType) {
+  const handleSendReport = async () => {
+    if (!emergencyType) {
       Alert.alert(
         t("Selection Required"),
         t("Please select the type of emergency."),
       );
       return;
     }
-    router.push("/report-success");
+
+    try {
+      await sendReport({
+        userId: "a7032a05-d553-44ae-bbb9-00fe1208eeb2",
+        emergencyType,
+        latitude,
+        longitude,
+        locationAddress,
+        details,
+      });
+      router.push("/report-success");
+    } catch (error) {
+      console.log(error);
+    }
   };
 
   const goBackHandler = () => router.back();
@@ -145,7 +168,7 @@ const ReportEmergency = () => {
           <Text style={styles.sectionTitle}>{t("What is the emergency?")}</Text>
           <View style={styles.gridContainer}>
             {emergencyTypes.map((item) => {
-              const isSelected = selectedType === item.label;
+              const isSelected = emergencyType === item.label;
               return (
                 <TouchableOpacity
                   key={item.id}
@@ -159,7 +182,7 @@ const ReportEmergency = () => {
                       : { backgroundColor: themeColors.card },
                   ]}
                   activeOpacity={0.7}
-                  onPress={() => setSelectedType(item.label)}
+                  onPress={() => setEmergencyType(item.label)}
                 >
                   <MaterialCommunityIcons
                     name={item.icon}
