@@ -29,7 +29,7 @@ const LANGUAGES = [
 
 const Settings = () => {
   // const [notifications, setNotifications] = useState(true);
-  const [locationSharing, setLocationSharing] = useState(true);
+  // const [locationSharing, setLocationSharing] = useState(true);
   const [langModalVisible, setLangModalVisible] = useState(false);
   const [medicalIdVisible, setMedicalIdVisible] = useState(false);
   const [emergencyContactsVisible, setEmergencyContactsVisible] =
@@ -49,11 +49,10 @@ const Settings = () => {
   const toggleDeleteAccountModal = () =>
     setShowDeleteAccountModal((prev: boolean) => !prev);
 
-  const logoutHandler = () => router.push("/login");
-
   const editProfileHandler = () => router.push("/edit-profile");
   const helpCenterHandler = () => router.push("/help-center");
   const privacyPolicyHandler = () => router.push("/privacy-policy");
+  const logoutHandler = () => router.push("/login");
 
   const firstName = "John";
   const lastName = "Doe";

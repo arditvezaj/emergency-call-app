@@ -1,0 +1,82 @@
+import { UserPayload } from "@/constants/types";
+import { loginAuth } from "@/redux/modules/auth/slice";
+import { ACCESS_KEY, REFRESH_KEY, apiSlice } from "@/redux/services/api-slice";
+import * as SecureStore from "expo-secure-store";
+
+type LoginRequest = {
+  email: string;
+  password: string;
+};
+
+type RegisterRequest = {
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  password: string;
+};
+
+type AuthResponse = {
+  access_token: string;
+  refresh_token: string;
+  user: UserPayload;
+};
+
+export const authApi = apiSlice.injectEndpoints({
+  overrideExisting: true,
+  endpoints: (builder) => ({
+    login: builder.mutation<AuthResponse, LoginRequest>({
+      query: (body) => ({
+        url: "/auth/login",
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["Auth"],
+      onQueryStarted: async (_, { queryFulfilled, dispatch }) => {
+        try {
+          const { data } = await queryFulfilled;
+          await SecureStore.setItemAsync(ACCESS_KEY, data.access_token);
+          await SecureStore.setItemAsync(REFRESH_KEY, data.refresh_token);
+          await SecureStore.setItemAsync("user", JSON.stringify(data.user));
+          dispatch(loginAuth({ user: data.user }));
+        } catch {
+          // login failed — do nothing
+        }
+      },
+    }),
+
+    register: builder.mutation<void, RegisterRequest>({
+      query: (body) => ({
+        url: "/auth/register",
+        method: "POST",
+        body,
+      }),
+    }),
+
+    getMe: builder.query<UserPayload, void>({
+      query: () => "/auth/me",
+      providesTags: ["Auth"],
+    }),
+
+    logoutSession: builder.mutation<void, void>({
+      query: () => ({
+        url: "/auth/logout",
+        method: "POST",
+      }),
+    }),
+
+    deleteAccount: builder.mutation<void, string>({
+      query: (userId) => ({
+        url: `/auth/users/${userId}`,
+        method: "DELETE",
+      }),
+    }),
+  }),
+});
+
+export const {
+  useLoginMutation,
+  useRegisterMutation,
+  useGetMeQuery,
+  useLogoutSessionMutation,
+  useDeleteAccountMutation,
+} = authApi;

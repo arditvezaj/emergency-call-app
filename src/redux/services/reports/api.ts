@@ -1,7 +1,6 @@
-// src/services/reports/createReportApi.ts
-import { baseApi } from "../api-slice";
+import { apiSlice } from "../api-slice";
 
-export const createReportApi = baseApi.injectEndpoints({
+export const createReportApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     createReport: builder.mutation({
       query: (reportPayload) => ({
@@ -9,7 +8,6 @@ export const createReportApi = baseApi.injectEndpoints({
         method: "POST",
         body: reportPayload,
       }),
-      // Tells the cache that 'Report' data is now stale
       invalidatesTags: ["Report"],
     }),
     getReports: builder.query({

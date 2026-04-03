@@ -1,16 +1,16 @@
 import { configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
-// import authReducer from "./modules/auth/slice";
+import authReducer from "./modules/auth/slice";
 import themeReducer from "./modules/theme/slice";
-import { baseApi } from "./services/api-slice";
-// import storageReducer from "./services/storage/api";
+import { apiSlice } from "./services/api-slice";
+import storageReducer from "./services/storage/api";
 
 export const store = configureStore({
   reducer: {
-    [baseApi.reducerPath]: baseApi.reducer,
-    // auth: authReducer,
+    [apiSlice.reducerPath]: apiSlice.reducer,
+    auth: authReducer,
     theme: themeReducer,
-    // storage: storageReducer,
+    storage: storageReducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware({
@@ -30,7 +30,7 @@ export const store = configureStore({
         // Ignore these paths in the state
         ignoredPaths: ["api.queries"],
       },
-    }).concat(baseApi.middleware),
+    }).concat(apiSlice.middleware),
   devTools: true,
 });
 

@@ -67,3 +67,10 @@ export type MaterialIconType = React.ComponentProps<
 >["name"];
 
 export type IoniconsIconType = React.ComponentProps<typeof Ionicons>["name"];
+
+export type UserPayload = {
+  userId: string;
+  fullName: string;
+  email: string;
+  role: string;
+};

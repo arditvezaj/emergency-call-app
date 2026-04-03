@@ -29,8 +29,6 @@ const ReportDetailsModal = ({ item, showModal, toggleModal }: Props) => {
   const iconName = typeInfo?.icon ?? "alert-circle";
   const iconColor = typeInfo?.color ?? "#8E8E93";
 
-  console.log(item);
-
   return (
     <ModalContainer
       showModal={showModal}
