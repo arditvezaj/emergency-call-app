@@ -1,19 +1,11 @@
 import { emergencyTypes } from "@/constants/emergencyTypes";
+import { Report } from "@/constants/types";
 import { useAppSelector } from "@/redux/hooks";
 import { formatDate, formatHour } from "@/utils/date-utils";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import ModalContainer from "../ui/ModalContainer";
-
-interface Report {
-  id: string;
-  emergencyType: string;
-  createdAt: string;
-  locationAddress: string;
-  status: string;
-  details: string;
-}
 
 interface Props {
   item: Report;

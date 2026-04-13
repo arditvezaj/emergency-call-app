@@ -1,21 +1,12 @@
+import Header from "@/components/atoms/Header";
 import ReportCard from "@/components/molecules/ReportCard";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import ViewContainer from "@/components/ui/ViewContainer";
-import { useAppSelector } from "@/redux/hooks";
+import { Report } from "@/constants/types";
 import { useGetReportsQuery } from "@/redux/services/reports/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { FlatList, StyleSheet, Text, View } from "react-native";
-
-interface Report {
-  id: string;
-  emergencyType: string;
-  createdAt: string;
-  latitude: number;
-  longitude: number;
-  locationAddress: string;
-  status: string;
-  details: string;
-}
 
 // const mockReports: Report[] = [
 //   {
@@ -62,25 +53,22 @@ interface Report {
 
 const ReportsList = () => {
   const { t } = useTranslation();
-  const { themeColors } = useAppSelector((state) => state.theme);
   const { data: reports, isLoading } = useGetReportsQuery({});
 
-  if (isLoading) {
-    return (
-      <View>
-        <Text>Loading...</Text>
-      </View>
-    );
-  }
+  if (isLoading) <LoadingSpinner />;
+
   const renderItem = ({ item }: { item: Report }) => <ReportCard item={item} />;
+
+  const renderEmptyComponent = () => (
+    <View style={styles.emptyContainer}>
+      <Ionicons name="document-text-outline" size={60} color="#C7C7CC" />
+      <Text style={styles.emptyText}>{t("No reports found.")}</Text>
+    </View>
+  );
 
   return (
     <ViewContainer tabScreen>
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: themeColors.text }]}>
-          {t("My Reports")}
-        </Text>
-      </View>
+      <Header title="My Reports" />
 
       <FlatList
         data={reports?.data || []}
@@ -88,12 +76,7 @@ const ReportsList = () => {
         renderItem={renderItem}
         contentContainerStyle={styles.listContainer}
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={styles.emptyContainer}>
-            <Ionicons name="document-text-outline" size={60} color="#C7C7CC" />
-            <Text style={styles.emptyText}>{t("No reports found.")}</Text>
-          </View>
-        }
+        ListEmptyComponent={renderEmptyComponent}
       />
     </ViewContainer>
   );
@@ -102,14 +85,6 @@ const ReportsList = () => {
 export default ReportsList;
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 25,
-  },
-  title: { fontSize: 20, fontWeight: "700", color: "#1C1C1E" },
   listContainer: {
     paddingHorizontal: 20,
     paddingBottom: 40,

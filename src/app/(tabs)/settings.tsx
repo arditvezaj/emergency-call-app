@@ -1,3 +1,4 @@
+import Header from "@/components/atoms/Header";
 import DeleteAccountComponent from "@/components/molecules/DeleteAccountComponent";
 import SettingItem from "@/components/molecules/SettingsItem";
 import ChangeLanguage from "@/components/organisms/ChangeLanguage";
@@ -8,12 +9,14 @@ import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { saveTheme } from "@/redux/modules/theme/slice";
+import { useGetProfileQuery } from "@/redux/services/profile/api";
 import i18n from "@/utils/i18n";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -39,6 +42,7 @@ const Settings = () => {
   const router = useRouter();
   const { mode, themeColors } = useAppSelector((state) => state.theme);
   const { t } = useTranslation();
+  const { data: profile } = useGetProfileQuery({});
 
   const currentLang =
     LANGUAGES.find((l: { code: string }) => l.code === i18n.language) ??
@@ -60,23 +64,25 @@ const Settings = () => {
 
   return (
     <ViewContainer tabScreen>
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: themeColors.text }]}>
-          {t("Settings")}
-        </Text>
-      </View>
+      <Header title="Settings" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <TouchableOpacity
+        <View
           style={[styles.profileCard, { backgroundColor: themeColors.card }]}
-          activeOpacity={0.8}
         >
-          <View style={styles.profileAvatar}>
-            <Text style={styles.profileInitials}>{initials}</Text>
-          </View>
+          {profile?.image ? (
+            <Image
+              source={{ uri: profile.image }}
+              style={styles.profileAvatar}
+            />
+          ) : (
+            <View style={styles.profileAvatar}>
+              <Text style={styles.profileInitials}>{initials}</Text>
+            </View>
+          )}
           <View style={styles.profileInfo}>
             <Text style={[styles.profileName, { color: themeColors.text }]}>
               {firstName} {lastName}
@@ -91,7 +97,7 @@ const Settings = () => {
           >
             <Ionicons name="pencil" size={18} color="#007AFF" />
           </TouchableOpacity>
-        </TouchableOpacity>
+        </View>
 
         <Text style={styles.sectionTitle}>{t("Emergency Setup")}</Text>
         <View style={[styles.card, { backgroundColor: themeColors.card }]}>
@@ -228,14 +234,6 @@ const Settings = () => {
 export default Settings;
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 25,
-  },
-  title: { fontSize: 20, fontWeight: "700" },
   scrollContent: {
     paddingHorizontal: 20,
     paddingBottom: 40,

@@ -56,7 +56,13 @@ export const baseQueryWithReauth: BaseQueryFn<
     const retryArgs =
       typeof args === "string"
         ? args
-        : { ...args, headers: { ...(args.headers ?? {}), Authorization: `Bearer ${newToken}` } };
+        : {
+            ...args,
+            headers: {
+              ...(args.headers ?? {}),
+              Authorization: `Bearer ${newToken}`,
+            },
+          };
 
     return baseQuery(retryArgs, api, extraOptions);
   }
@@ -117,6 +123,6 @@ export const baseQueryWithReauth: BaseQueryFn<
 
 export const apiSlice = createApi({
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Auth", "Users", "Report"],
+  tagTypes: ["Auth", "Users", "Report", "Profile"],
   endpoints: () => ({}),
 });

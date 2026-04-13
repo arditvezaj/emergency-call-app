@@ -1,3 +1,4 @@
+import Header from "@/components/atoms/Header";
 import ViewContainer from "@/components/ui/ViewContainer";
 import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
@@ -43,15 +44,7 @@ const PrivacyPolicy = () => {
 
   return (
     <ViewContainer>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={backHandler}>
-          <Ionicons name="chevron-back" size={28} color={themeColors.text} />
-        </TouchableOpacity>
-        <Text style={[styles.title, { color: themeColors.text }]}>
-          {t("Privacy Policy")}
-        </Text>
-        <View style={{ width: 32 }} />
-      </View>
+      <Header title="Privacy Policy" backButton />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -117,15 +110,6 @@ const PrivacyPolicy = () => {
 export default PrivacyPolicy;
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-  },
-  title: { fontSize: 20, fontWeight: "700" },
-  backButton: { padding: 5, paddingLeft: 0 },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   summaryCard: {
     backgroundColor: "#E8F5E9",

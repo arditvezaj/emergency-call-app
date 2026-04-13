@@ -74,3 +74,14 @@ export type UserPayload = {
   email: string;
   role: string;
 };
+
+export interface Report {
+  id: string;
+  emergencyType: string;
+  createdAt: string;
+  latitude: number;
+  longitude: number;
+  locationAddress: string;
+  status: string;
+  details: string;
+}

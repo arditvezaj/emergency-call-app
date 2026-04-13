@@ -1,3 +1,4 @@
+import Header from "@/components/atoms/Header";
 import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import { emergencyTypes } from "@/constants/emergencyTypes";
@@ -100,10 +101,10 @@ const ReportEmergency = () => {
     }
   };
 
-  const goBackHandler = () => router.back();
-
   return (
     <ViewContainer>
+      <Header title="Emergency Details" backButton />
+
       <KeyboardAvoidingView
         behavior={Platform.OS === "ios" ? "padding" : "height"}
         style={{ flex: 1 }}
@@ -113,20 +114,6 @@ const ReportEmergency = () => {
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <View style={styles.header}>
-            <TouchableOpacity style={styles.backButton} onPress={goBackHandler}>
-              <Ionicons
-                name="chevron-back"
-                size={28}
-                color={themeColors.text}
-              />
-            </TouchableOpacity>
-            <Text style={[styles.title, { color: themeColors.text }]}>
-              {t("Emergency Details")}
-            </Text>
-            <View style={{ width: 32 }} />
-          </View>
-
           <Text style={styles.sectionTitle}>{t("Current Location")}</Text>
           <View
             style={[styles.locationCard, { backgroundColor: themeColors.card }]}
@@ -251,21 +238,6 @@ const styles = StyleSheet.create({
   scrollContainer: {
     padding: 20,
     paddingBottom: 40,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 30,
-    marginTop: 10,
-  },
-  backButton: {
-    padding: 5,
-    paddingLeft: 0,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: "700",
   },
   sectionTitle: {
     fontSize: 15,

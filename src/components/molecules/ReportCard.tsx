@@ -1,4 +1,5 @@
 import { emergencyTypes } from "@/constants/emergencyTypes";
+import { Report } from "@/constants/types";
 import { useAppSelector } from "@/redux/hooks";
 import { formatDate } from "@/utils/date-utils";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
@@ -6,17 +7,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ReportDetailsModal from "./ReportDetailsModal";
-
-interface Report {
-  id: string;
-  emergencyType: string;
-  createdAt: string;
-  latitude: number;
-  longitude: number;
-  locationAddress: string;
-  status: string;
-  details: string;
-}
 
 const ReportCard = ({ item }: { item: Report }) => {
   const [showModal, setShowModal] = useState(false);
