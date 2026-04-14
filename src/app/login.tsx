@@ -1,15 +1,17 @@
+import { useLoginMutation } from "@/redux/services/auth/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 const Login = () => {
@@ -17,17 +19,25 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const router = useRouter();
 
-  const handleLogin = () => {
-    // Implement your authentication logic here
+  const [login, { isLoading }] = useLoginMutation();
+
+  const handleLogin = async () => {
     if (!email || !password) {
       Alert.alert("Error", "Please enter both email and password.");
       return;
     }
-    Alert.alert("Login", "Proceeding to user dashboard...");
+
+    try {
+      await login({ email, password }).unwrap();
+      router.replace("/(tabs)");
+    } catch (err: any) {
+      const message =
+        err?.data?.message ?? "Login failed. Please check your credentials.";
+      Alert.alert("Login Failed", message);
+    }
   };
 
   const handleEmergencyBypass = () => {
-    // Navigate directly to the quick dial/report screen
     Alert.alert("EMERGENCY", "Bypassing login to open emergency dialer!");
   };
 
@@ -50,28 +60,39 @@ const Login = () => {
           placeholder="Email Address"
           placeholderTextColor="#A0A0A0"
           value={email}
-          onChangeText={(text) => setEmail(text)}
+          onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
+          editable={!isLoading}
         />
         <TextInput
           style={styles.input}
           placeholder="Password"
           placeholderTextColor="#A0A0A0"
           value={password}
-          onChangeText={(text) => setPassword(text)}
+          onChangeText={setPassword}
           secureTextEntry
+          editable={!isLoading}
         />
       </View>
 
       <View style={styles.buttonContainer}>
-        <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-          <Text style={styles.loginButtonText}>Login</Text>
+        <TouchableOpacity
+          style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
+          onPress={handleLogin}
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <ActivityIndicator color="#FFF" />
+          ) : (
+            <Text style={styles.loginButtonText}>Login</Text>
+          )}
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.registerTextContainer}
           onPress={registerHandler}
+          disabled={isLoading}
         >
           <Text style={styles.registerText}>
             New here?{" "}
@@ -86,7 +107,6 @@ const Login = () => {
         <View style={styles.divider} />
       </View>
 
-      {/* EMERGENCY BYPASS BUTTON - Crucial for this specific app type */}
       <View style={styles.emergencyContainer}>
         <Text style={styles.emergencyPrompt}>In immediate danger?</Text>
         <TouchableOpacity
@@ -158,6 +178,9 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 10,
     alignItems: "center",
+  },
+  loginButtonDisabled: {
+    opacity: 0.7,
   },
   loginButtonText: {
     color: "#FFF",

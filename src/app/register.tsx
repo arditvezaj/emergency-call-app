@@ -1,16 +1,18 @@
+import { useRegisterMutation } from "@/redux/services/auth/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 const Register = () => {
@@ -21,7 +23,9 @@ const Register = () => {
   const [confirmPassword, setConfirmPassword] = useState("");
   const router = useRouter();
 
-  const handleRegister = () => {
+  const [register, { isLoading }] = useRegisterMutation();
+
+  const handleRegister = async () => {
     if (!fullName || !email || !phone || !password || !confirmPassword) {
       Alert.alert(
         "Missing Information",
@@ -33,7 +37,19 @@ const Register = () => {
       Alert.alert("Error", "Passwords do not match.");
       return;
     }
-    Alert.alert("Account Created", "Your profile has been saved securely.");
+
+    try {
+      await register({ fullName, email, phoneNumber: phone, password }).unwrap();
+      Alert.alert(
+        "Account Created",
+        "Your profile has been saved. Please log in.",
+        [{ text: "OK", onPress: () => router.replace("/login") }],
+      );
+    } catch (err: any) {
+      const message =
+        err?.data?.message ?? "Registration failed. Please try again.";
+      Alert.alert("Sign Up Failed", message);
+    }
   };
 
   const handleEmergencyBypass = () => {
@@ -67,6 +83,7 @@ const Register = () => {
             placeholderTextColor="#A0A0A0"
             value={fullName}
             onChangeText={setFullName}
+            editable={!isLoading}
           />
           <TextInput
             style={styles.input}
@@ -76,6 +93,7 @@ const Register = () => {
             onChangeText={setEmail}
             keyboardType="email-address"
             autoCapitalize="none"
+            editable={!isLoading}
           />
           <TextInput
             style={styles.input}
@@ -84,6 +102,7 @@ const Register = () => {
             value={phone}
             onChangeText={setPhone}
             keyboardType="phone-pad"
+            editable={!isLoading}
           />
           <TextInput
             style={styles.input}
@@ -92,6 +111,7 @@ const Register = () => {
             value={password}
             onChangeText={setPassword}
             secureTextEntry
+            editable={!isLoading}
           />
           <TextInput
             style={styles.input}
@@ -100,20 +120,30 @@ const Register = () => {
             value={confirmPassword}
             onChangeText={setConfirmPassword}
             secureTextEntry
+            editable={!isLoading}
           />
         </View>
 
         <View style={styles.buttonContainer}>
           <TouchableOpacity
-            style={styles.registerButton}
+            style={[
+              styles.registerButton,
+              isLoading && styles.registerButtonDisabled,
+            ]}
             onPress={handleRegister}
+            disabled={isLoading}
           >
-            <Text style={styles.registerButtonText}>Sign Up</Text>
+            {isLoading ? (
+              <ActivityIndicator color="#FFF" />
+            ) : (
+              <Text style={styles.registerButtonText}>Sign Up</Text>
+            )}
           </TouchableOpacity>
 
           <TouchableOpacity
             style={styles.loginTextContainer}
             onPress={loginHandler}
+            disabled={isLoading}
           >
             <Text style={styles.loginText}>
               Already have an account?{" "}
@@ -128,7 +158,6 @@ const Register = () => {
           <View style={styles.divider} />
         </View>
 
-        {/* EMERGENCY BYPASS BUTTON - Retained for safety */}
         <View style={styles.emergencyContainer}>
           <Text style={styles.emergencyPrompt}>Need help right now?</Text>
           <TouchableOpacity
@@ -203,6 +232,9 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 10,
     alignItems: "center",
+  },
+  registerButtonDisabled: {
+    opacity: 0.7,
   },
   registerButtonText: {
     color: "#FFF",
