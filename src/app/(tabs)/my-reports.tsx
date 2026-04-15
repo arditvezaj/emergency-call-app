@@ -3,7 +3,7 @@ import ReportCard from "@/components/molecules/ReportCard";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import ViewContainer from "@/components/ui/ViewContainer";
 import { Report } from "@/constants/types";
-import { useGetReportsQuery } from "@/redux/services/reports/api";
+import { useGetMyReportsQuery } from "@/redux/services/reports/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { FlatList, StyleSheet, Text, View } from "react-native";
@@ -53,9 +53,9 @@ import { FlatList, StyleSheet, Text, View } from "react-native";
 
 const ReportsList = () => {
   const { t } = useTranslation();
-  const { data: reports, isLoading } = useGetReportsQuery({});
+  const { data: reports, isLoading } = useGetMyReportsQuery({});
 
-  if (isLoading) <LoadingSpinner />;
+  if (isLoading) return <LoadingSpinner />;
 
   const renderItem = ({ item }: { item: Report }) => <ReportCard item={item} />;
 
@@ -68,7 +68,7 @@ const ReportsList = () => {
 
   return (
     <ViewContainer tabScreen>
-      <Header title="My Reports" />
+      <Header title="Reports" />
 
       <FlatList
         data={reports?.data || []}

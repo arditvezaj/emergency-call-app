@@ -123,6 +123,6 @@ export const baseQueryWithReauth: BaseQueryFn<
 
 export const apiSlice = createApi({
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Auth", "Users", "Report", "Profile"],
+  tagTypes: ["Auth", "Users", "Report", "Profile", "Contacts"],
   endpoints: () => ({}),
 });

@@ -126,7 +126,7 @@ const ControlledDateTimePicker = ({
                     mode="date"
                     display="spinner"
                     onChange={handleDateChange}
-                    minimumDate={today}
+                    maximumDate={today}
                   />
                   <TouchableOpacity
                     style={styles.doneButton}
@@ -159,7 +159,7 @@ const ControlledDateTimePicker = ({
                     setShow(false);
                   }
                 }}
-                minimumDate={today}
+                maximumDate={today}
                 locale="de-DE"
               />
             )

@@ -1,6 +1,6 @@
 {
   "Home": "Ballina",
-  "My Reports": "Raportet e Mia",
+  "Reports": "Raportimet",
   "Settings": "Cilësimet",
   "Emergency": "Urgjencë",
   "Press the SOS button to alert all emergency contacts immediately.": "Shtyp butonin SOS për të njoftuar menjëherë të gjitha kontaktet e urgjencës.",
@@ -73,7 +73,7 @@
   "Permission denied": "Leja u Refuzua",
   "Access is required to select a photo.": "Kërkohet leja për të zgjedhur një foto.",
   "Profile Updated": "Profili u Përditësua",
-  "Your emergency medical ID has been securely saved.": "ID juaj mjekësore e urgjencës është ruajtur me siguri.",
+  "Your emergency medical ID has been securely saved.": "ID juaj mjekësore e urgjencës është ruajtur me sukses.",
   "Categories": "Kategoritë",
   "Popular Questions": "Pyetjet e Shpeshta",
   "How can we help?": "Si mund t'ju ndihmojmë?",
@@ -179,8 +179,8 @@
   "Search conditions": "Kërko gjendje",
   "Current medications": "Medikamentet aktuale",
   "New Contact": "Kontakt i ri",
-  "Weight": "Pesha",
-  "Height": "Gjatësia",
+  "Weight (kg)": "Pesha (kg)",
+  "Height (cm)": "Gjatësia (cm)",
   "Organ Donor": "Dhurues organi",
   "Yes": "Po",
   "No": "Jo",
@@ -208,5 +208,9 @@
   "Date": "Data",
   "Location": "Vendndodhja",
   "Report ID": "ID e Raportit",
-  "Additional Details": "Detaje Shtesë"
+  "Additional Details": "Detaje Shtesë",
+  "Account deleted successfully": "Llogaria është fshirë me sukses",
+  "An error occurred, please try again later": "Ndodhi një gabim, ju lutemi provoni më vonë",
+  "Please wait...": "Ju lutemi prisni...",
+  "Saving…": "Duke ruajtur…"
 }

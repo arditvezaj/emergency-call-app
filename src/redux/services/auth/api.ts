@@ -12,6 +12,7 @@ type RegisterRequest = {
   fullName: string;
   email: string;
   phoneNumber: string;
+  dateOfBirth?: string;
   password: string;
 };
 
@@ -38,7 +39,9 @@ export const authApi = apiSlice.injectEndpoints({
           await SecureStore.setItemAsync(REFRESH_KEY, data.refresh_token);
           await SecureStore.setItemAsync("user", JSON.stringify(data.user));
           dispatch(loginAuth({ user: data.user }));
-        } catch {
+        } catch (err: any) {
+          console.log(err);
+
           // login failed — do nothing
         }
       },

@@ -5,8 +5,13 @@ import { useGetUserFromStorageQuery } from "@/redux/services/storage/api";
 import "@/utils/i18n";
 import { Stack, useRouter, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { useEffect } from "react";
-import { ActivityIndicator, useColorScheme, View } from "react-native";
+import { useEffect, useRef } from "react";
+import {
+  ActivityIndicator,
+  StyleSheet,
+  useColorScheme,
+  View,
+} from "react-native";
 
 const RootLayout = () => {
   const colorScheme = useColorScheme();
@@ -19,37 +24,40 @@ const RootLayout = () => {
   const segments = useSegments();
   const router = useRouter();
 
+  // Skip auth redirect on the very first render — the Root Layout navigator
+  // is not yet mounted at that point, causing expo-router to throw.
+  // index.tsx handles the initial route via <Redirect> (safe, declarative).
+  const isMounted = useRef(false);
+
   useEffect(() => {
     if (colorScheme === "light" || colorScheme === "dark") {
       dispatch(setThemeFromSystem(colorScheme));
     }
   }, [colorScheme]);
 
+  // Auth gate: only runs after the navigator has mounted (second+ render).
+  // Handles logout redirect when the user is on a protected screen.
   useEffect(() => {
+    if (!isMounted.current) {
+      isMounted.current = true;
+      return;
+    }
+
     if (isRestoringSession) return;
 
-    const inTabsGroup = segments[0] === "(tabs)";
-    const inAuthRoute =
-      segments[0] === "login" || segments[0] === "register";
+    const inAuthRoute = segments[0] === "login" || segments[0] === "register";
 
     if (!isAuthenticated && !inAuthRoute) {
       router.replace("/login");
-    } else if (isAuthenticated && !inTabsGroup) {
+    } else if (isAuthenticated && inAuthRoute) {
       router.replace("/(tabs)");
     }
-  }, [isAuthenticated, isRestoringSession, segments]);
-
-  if (isRestoringSession) {
-    return (
-      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-        <ActivityIndicator size="large" />
-      </View>
-    );
-  }
+  }, [isAuthenticated, isRestoringSession]);
 
   return (
     <>
       <Stack>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
         <Stack.Screen name="register" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
@@ -59,6 +67,14 @@ const RootLayout = () => {
         <Stack.Screen name="help-center" options={{ headerShown: false }} />
         <Stack.Screen name="privacy-policy" options={{ headerShown: false }} />
       </Stack>
+
+      {/* Splash overlay while restoring session from SecureStore */}
+      {isRestoringSession && (
+        <View style={styles.splashOverlay}>
+          <ActivityIndicator size="large" color="#E63946" />
+        </View>
+      )}
+
       <StatusBar style={mode === "dark" ? "light" : "dark"} />
     </>
   );
@@ -73,3 +89,13 @@ const Wrapper = () => {
 };
 
 export default Wrapper;
+
+const styles = StyleSheet.create({
+  splashOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "#F8F9FA",
+    justifyContent: "center",
+    alignItems: "center",
+    zIndex: 999,
+  },
+});

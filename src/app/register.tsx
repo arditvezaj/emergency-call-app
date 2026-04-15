@@ -1,7 +1,9 @@
+import ControlledDateTimePicker from "@/components/form/ControlledDateTimePicker";
+import ControlledInput from "@/components/form/ControlledInput";
 import { useRegisterMutation } from "@/redux/services/auth/api";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { FieldValues, useForm } from "react-hook-form";
 import {
   ActivityIndicator,
   Alert,
@@ -10,36 +12,49 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
 
-const Register = () => {
-  const [fullName, setFullName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-  const router = useRouter();
+type RegisterFormData = {
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  dateOfBirth: Date;
+  password: string;
+  confirmPassword: string;
+};
 
+const Register = () => {
+  const router = useRouter();
   const [register, { isLoading }] = useRegisterMutation();
 
-  const handleRegister = async () => {
-    if (!fullName || !email || !phone || !password || !confirmPassword) {
-      Alert.alert(
-        "Missing Information",
-        "Please fill out all fields so responders have your details.",
-      );
-      return;
-    }
-    if (password !== confirmPassword) {
-      Alert.alert("Error", "Passwords do not match.");
-      return;
-    }
+  const { control, handleSubmit, watch } = useForm<FieldValues>({
+    defaultValues: {
+      fullName: "",
+      email: "",
+      phoneNumber: "",
+      dateOfBirth: undefined,
+      password: "",
+      confirmPassword: "",
+    },
+  });
 
+  const passwordValue = watch("password");
+
+  const onSubmit = async (raw: FieldValues) => {
+    const data = raw as RegisterFormData;
     try {
-      await register({ fullName, email, phoneNumber: phone, password }).unwrap();
+      await register({
+        fullName: data.fullName,
+        email: data.email,
+        phoneNumber: data.phoneNumber,
+        dateOfBirth: data.dateOfBirth
+          ? data.dateOfBirth.toISOString()
+          : undefined,
+        password: data.password,
+      }).unwrap();
+
       Alert.alert(
         "Account Created",
         "Your profile has been saved. Please log in.",
@@ -59,8 +74,6 @@ const Register = () => {
     );
   };
 
-  const loginHandler = () => router.push("/login");
-
   return (
     <KeyboardAvoidingView
       style={styles.container}
@@ -69,6 +82,7 @@ const Register = () => {
       <ScrollView
         contentContainerStyle={styles.scrollContainer}
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
       >
         <View style={styles.headerContainer}>
           <Ionicons name="shield-checkmark" size={60} color="#1D3557" />
@@ -76,51 +90,92 @@ const Register = () => {
           <Text style={styles.subtitle}>Help responders know who you are.</Text>
         </View>
 
-        <View style={styles.inputContainer}>
-          <TextInput
-            style={styles.input}
-            placeholder="Full Name"
-            placeholderTextColor="#A0A0A0"
-            value={fullName}
-            onChangeText={setFullName}
-            editable={!isLoading}
+        <View style={styles.formContainer}>
+          <ControlledInput
+            control={control}
+            name="fullName"
+            label="Full Name"
+            placeholder="John Doe"
+            autoCapitalize="words"
+            autoComplete="name"
+            textContentType="name"
+            returnKeyType="next"
+            rules={{ required: "Full name is required" }}
           />
-          <TextInput
-            style={styles.input}
-            placeholder="Email Address"
-            placeholderTextColor="#A0A0A0"
-            value={email}
-            onChangeText={setEmail}
+
+          <ControlledInput
+            control={control}
+            name="email"
+            label="Email Address"
+            placeholder="you@example.com"
             keyboardType="email-address"
             autoCapitalize="none"
-            editable={!isLoading}
+            autoComplete="email"
+            textContentType="emailAddress"
+            returnKeyType="next"
+            rules={{
+              required: "Email is required",
+              pattern: {
+                value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
+                message: "Enter a valid email address",
+              },
+            }}
           />
-          <TextInput
-            style={styles.input}
-            placeholder="Phone Number (Mobile)"
-            placeholderTextColor="#A0A0A0"
-            value={phone}
-            onChangeText={setPhone}
+
+          <ControlledInput
+            control={control}
+            name="phoneNumber"
+            label="Phone Number"
+            placeholder="+1 555 000 0000"
             keyboardType="phone-pad"
-            editable={!isLoading}
+            autoComplete="tel"
+            textContentType="telephoneNumber"
+            returnKeyType="next"
+            rules={{
+              required: "Phone number is required",
+              minLength: { value: 6, message: "Enter a valid phone number" },
+            }}
           />
-          <TextInput
-            style={styles.input}
-            placeholder="Password"
-            placeholderTextColor="#A0A0A0"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry
-            editable={!isLoading}
+
+          <ControlledDateTimePicker
+            control={control}
+            name="dateOfBirth"
+            label="Date of Birth"
+            rules={{ required: "Date of birth is required" }}
           />
-          <TextInput
-            style={styles.input}
-            placeholder="Confirm Password"
-            placeholderTextColor="#A0A0A0"
-            value={confirmPassword}
-            onChangeText={setConfirmPassword}
+
+          <ControlledInput
+            control={control}
+            name="password"
+            label="Password"
+            placeholder="Min. 8 characters"
             secureTextEntry
-            editable={!isLoading}
+            textContentType="newPassword"
+            autoComplete="password"
+            returnKeyType="next"
+            rules={{
+              required: "Password is required",
+              minLength: {
+                value: 8,
+                message: "Password must be at least 8 characters",
+              },
+            }}
+          />
+
+          <ControlledInput
+            control={control}
+            name="confirmPassword"
+            label="Confirm Password"
+            placeholder="Repeat your password"
+            secureTextEntry
+            textContentType="newPassword"
+            autoComplete="password"
+            returnKeyType="done"
+            rules={{
+              required: "Please confirm your password",
+              validate: (value: string) =>
+                value === passwordValue || "Passwords do not match",
+            }}
           />
         </View>
 
@@ -130,7 +185,7 @@ const Register = () => {
               styles.registerButton,
               isLoading && styles.registerButtonDisabled,
             ]}
-            onPress={handleRegister}
+            onPress={handleSubmit(onSubmit)}
             disabled={isLoading}
           >
             {isLoading ? (
@@ -142,7 +197,7 @@ const Register = () => {
 
           <TouchableOpacity
             style={styles.loginTextContainer}
-            onPress={loginHandler}
+            onPress={() => router.push("/login")}
             disabled={isLoading}
           >
             <Text style={styles.loginText}>
@@ -187,44 +242,32 @@ const styles = StyleSheet.create({
   },
   scrollContainer: {
     flexGrow: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 20,
+    padding: 24,
     paddingTop: 60,
     paddingBottom: 40,
   },
   headerContainer: {
     alignItems: "center",
-    marginBottom: 30,
+    marginBottom: 32,
   },
   title: {
     fontSize: 28,
     fontWeight: "bold",
     color: "#1D3557",
-    marginTop: 10,
   },
   subtitle: {
     fontSize: 15,
     color: "#457B9D",
     marginTop: 5,
   },
-  inputContainer: {
+  formContainer: {
     width: "100%",
-    marginBottom: 20,
-  },
-  input: {
-    backgroundColor: "#FFF",
-    paddingHorizontal: 15,
-    paddingVertical: 15,
-    borderRadius: 10,
-    marginTop: 12,
-    borderColor: "#E0E0E0",
-    borderWidth: 1,
-    fontSize: 16,
+    marginBottom: 8,
   },
   buttonContainer: {
     width: "100%",
     alignItems: "center",
+    marginTop: 8,
   },
   registerButton: {
     backgroundColor: "#1D3557",

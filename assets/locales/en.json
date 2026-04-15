@@ -1,6 +1,6 @@
 {
   "Home": "Home",
-  "My Reports": "My Reports",
+  "Reports": "Reports",
   "Settings": "Settings",
   "Emergency": "Emergency",
   "Press the SOS button to alert all emergency contacts immediately.": "Press the SOS button to alert all emergency contacts immediately.",
@@ -179,8 +179,8 @@
   "Search conditions": "Search conditions",
   "Current medications": "Current medications",
   "New Contact": "New Contact",
-  "Weight": "Weight",
-  "Height": "Height",
+  "Weight (kg)": "Weight (kg)",
+  "Height (cm)": "Height (cm)",
   "Organ Donor": "Organ Donor",
   "Yes": "Yes",
   "No": "No",
@@ -208,5 +208,9 @@
   "Date": "Date",
   "Location": "Location",
   "Report ID": "Report ID",
-  "Additional Details": "Additional Details"
+  "Additional Details": "Additional Details",
+  "Account deleted successfully": "Account deleted successfully",
+  "An error occurred, please try again later": "An error occurred, please try again later",
+  "Please wait...": "Please wait...",
+  "Saving…": "Saving…"
 }

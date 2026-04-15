@@ -1,6 +1,6 @@
 {
   "Home": "Početna",
-  "My Reports": "Moji Izveštaji",
+  "Reports": "Izveštaji",
   "Settings": "Podešavanja",
   "Emergency": "Hitna Situacija",
   "Press the SOS button to alert all emergency contacts immediately.": "Pritisnite SOS dugme da odmah upozorite sve kontakte za hitne slučajeve.",
@@ -179,8 +179,8 @@
   "Search conditions": "Pretraži stanja",
   "Current medications": "Trenutni lekovi",
   "New Contact": "Novi Kontakt",
-  "Weight": "Težina",
-  "Height": "Visina",
+  "Weight (kg)": "Težina (kg)",
+  "Height (cm)": "Visina (cm)",
   "Organ Donor": "Donor organa",
   "Yes": "Da",
   "No": "Ne",
@@ -208,5 +208,9 @@
   "Date": "Datum",
   "Location": "Lokacija",
   "Report ID": "ID Izveštaja",
-  "Additional Details": "Dodatni Detalji"
+  "Additional Details": "Dodatni Detalji",
+  "Account deleted successfully": "Nalog je uspešno obrisan",
+  "An error occurred, please try again later": "Desila se greška, molimo pokušajte kasnije",
+  "Please wait...": "Molimo sačekajte...",
+  "Saving…": "Spremanje…"
 }

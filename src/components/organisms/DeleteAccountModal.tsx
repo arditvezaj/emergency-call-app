@@ -1,5 +1,6 @@
 import { useAppSelector } from "@/redux/hooks";
 // import { useDeleteAccountMutation } from "@/redux/services/auth/api";
+import { useDeleteAccountMutation } from "@/redux/services/auth/api";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -9,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-// import Toast from "react-native-toast-message";
+import Toast from "react-native-toast-message";
 import ModalContainer from "../ui/ModalContainer";
 
 interface Props {
@@ -26,28 +27,28 @@ const DeleteAccountModal = ({
   logoutHandler,
 }: Props) => {
   const [confirm, setConfirm] = useState("");
-  // const [deleteAccount] = useDeleteAccountMutation();
+  const [deleteAccount] = useDeleteAccountMutation();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
 
   const deleteAccountHandler = async () => {
     try {
-      // await deleteAccount(String(personalNumber)).unwrap();
-      // Toast.show({
-      //   type: "success",
-      //   text1: t("Account deleted successfully"),
-      //   position: "top",
-      //   visibilityTime: 3000,
-      // });
+      await deleteAccount(String(personalNumber)).unwrap();
+      Toast.show({
+        type: "success",
+        text1: t("Account deleted successfully"),
+        position: "top",
+        visibilityTime: 3000,
+      });
       logoutHandler();
     } catch (error) {
       toggleDeleteAccountModal();
-      // Toast.show({
-      //   type: "error",
-      //   text1: t("An error occurred, please try again later"),
-      //   position: "top",
-      //   visibilityTime: 3000,
-      // });
+      Toast.show({
+        type: "error",
+        text1: t("An error occurred, please try again later"),
+        position: "top",
+        visibilityTime: 3000,
+      });
     }
   };
 

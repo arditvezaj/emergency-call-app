@@ -8,8 +8,11 @@ import MedicalIdModal from "@/components/organisms/MedicalIDModal";
 import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { selectCurrentUser } from "@/redux/modules/auth/slice";
 import { saveTheme } from "@/redux/modules/theme/slice";
+import { useLogoutSessionMutation } from "@/redux/services/auth/api";
 import { useGetProfileQuery } from "@/redux/services/profile/api";
+import { useLogoutMutation } from "@/redux/services/storage/api";
 import i18n from "@/utils/i18n";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
@@ -43,6 +46,10 @@ const Settings = () => {
   const { mode, themeColors } = useAppSelector((state) => state.theme);
   const { t } = useTranslation();
   const { data: profile } = useGetProfileQuery({});
+  const currentUser = useAppSelector(selectCurrentUser);
+
+  const [logout] = useLogoutMutation();
+  const [logoutSession] = useLogoutSessionMutation();
 
   const currentLang =
     LANGUAGES.find((l: { code: string }) => l.code === i18n.language) ??
@@ -56,11 +63,22 @@ const Settings = () => {
   const editProfileHandler = () => router.push("/edit-profile");
   const helpCenterHandler = () => router.push("/help-center");
   const privacyPolicyHandler = () => router.push("/privacy-policy");
-  const logoutHandler = () => router.push("/login");
 
-  const firstName = "John";
-  const lastName = "Doe";
-  const initials = firstName?.charAt(0) + lastName?.charAt(0);
+  const logoutHandler = async () => {
+    try {
+      await logoutSession().unwrap();
+    } catch {
+      // ignore — still clear local session even if backend call fails
+    }
+    await logout();
+  };
+
+  const fullName = profile?.fullName ?? "";
+  const nameParts = fullName.trim().split(" ");
+  const firstName = nameParts[0] ?? "";
+  const lastName = nameParts[1] ?? "";
+  const initials =
+    (firstName.charAt(0) + lastName.charAt(0)).toUpperCase() || "?";
 
   return (
     <ViewContainer tabScreen>
@@ -73,9 +91,9 @@ const Settings = () => {
         <View
           style={[styles.profileCard, { backgroundColor: themeColors.card }]}
         >
-          {profile?.image ? (
+          {profile?.photoUri ? (
             <Image
-              source={{ uri: profile.image }}
+              source={{ uri: profile.photoUri }}
               style={styles.profileAvatar}
             />
           ) : (
@@ -85,10 +103,11 @@ const Settings = () => {
           )}
           <View style={styles.profileInfo}>
             <Text style={[styles.profileName, { color: themeColors.text }]}>
-              {firstName} {lastName}
+              {fullName || "—"}
             </Text>
             <Text style={styles.profileSubtitle}>
-              {t("Blood type")}: <Text style={styles.bloodType}>0+</Text>
+              {t("Blood type")}:{" "}
+              <Text style={styles.bloodType}>{profile?.bloodType ?? "-"}</Text>
             </Text>
           </View>
           <TouchableOpacity
@@ -222,7 +241,7 @@ const Settings = () => {
         onClose={() => setEmergencyContactsVisible(false)}
       />
       <DeleteAccountModal
-        personalNumber={"1234567890"}
+        personalNumber={currentUser?.userId ?? ""}
         showDeleteAccountModal={showDeleteAccountModal}
         toggleDeleteAccountModal={toggleDeleteAccountModal}
         logoutHandler={logoutHandler}

@@ -88,7 +88,6 @@ const ReportEmergency = () => {
 
     try {
       await sendReport({
-        userId: "a7032a05-d553-44ae-bbb9-00fe1208eeb2",
         emergencyType,
         latitude,
         longitude,

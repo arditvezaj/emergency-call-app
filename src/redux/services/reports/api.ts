@@ -10,12 +10,20 @@ export const createReportApi = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Report"],
     }),
-    getReports: builder.query({
+    getAllReports: builder.query({
       query: () => `/reports`,
+      providesTags: ["Report"],
+    }),
+    getMyReports: builder.query({
+      query: () => `/reports/my`,
       providesTags: ["Report"],
     }),
   }),
   overrideExisting: true,
 });
 
-export const { useCreateReportMutation, useGetReportsQuery } = createReportApi;
+export const {
+  useCreateReportMutation,
+  useGetAllReportsQuery,
+  useGetMyReportsQuery,
+} = createReportApi;

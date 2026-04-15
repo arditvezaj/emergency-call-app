@@ -5,24 +5,21 @@ export const api = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getProfile: builder.query({
       query: () => ({
-        url: `/UserProfileApi/GetProfile`,
+        url: `/profile`,
       }),
       providesTags: ["Profile"],
     }),
     updateProfile: builder.mutation({
-      query: (profilePicture) => ({
-        url: `/UserProfileApi/UpdateProfile`,
-        method: "PUT",
-        body: profilePicture,
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+      query: (body) => ({
+        url: `/profile`,
+        method: "PATCH",
+        body,
       }),
       invalidatesTags: ["Profile"],
     }),
     changePassword: builder.mutation({
       query: (newItem) => ({
-        url: `/UserProfileApi/ChangePassword`,
+        url: `/password`,
         method: "PUT",
         body: newItem,
       }),

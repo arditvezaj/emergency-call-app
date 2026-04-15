@@ -1,8 +1,10 @@
 import { useAppSelector } from "@/redux/hooks";
+import { useGetProfileQuery } from "@/redux/services/profile/api";
 import { formatDate } from "@/utils/date-utils";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import {
+  Image,
   Modal,
   ScrollView,
   StyleSheet,
@@ -18,21 +20,10 @@ interface MedicalIdModalProps {
   onClose: () => void;
 }
 
-const medicalData = {
-  name: "John Doe",
-  dob: "1992-01-15",
-  bloodType: "0+",
-  weight: "84 kg",
-  height: "180 cm",
-  allergies: "Nuts",
-  medications: "Albuterol",
-  conditions: "Asthma",
-  organDonor: "Yes",
-};
-
 const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
+  const { data: profile } = useGetProfileQuery({});
 
   return (
     <Modal
@@ -72,34 +63,41 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
           contentContainerStyle={styles.scrollContent}
         >
           <View style={styles.profileSection}>
-            <View style={styles.avatar}>
-              <Text style={styles.avatarText}>
-                {medicalData.name.charAt(0) +
-                  medicalData.name.split(" ")[1].charAt(0)}
-              </Text>
-            </View>
+            {profile?.photoUri ? (
+              <Image source={{ uri: profile.photoUri }} style={styles.avatar} />
+            ) : (
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>
+                  {profile?.fullName.charAt(0) +
+                    profile?.fullName.split(" ")[1].charAt(0)}
+                </Text>
+              </View>
+            )}
             <Text style={[styles.profileName, { color: themeColors.text }]}>
-              {medicalData.name}
+              {profile?.fullName}
             </Text>
             <Text style={styles.profileDob}>
-              {medicalData.dob ? formatDate(medicalData.dob) : ""} (
+              {profile?.dateOfBirth ? formatDate(profile?.dateOfBirth) : ""} (
               {new Date().getFullYear() -
-                new Date(medicalData.dob).getFullYear()}
+                new Date(profile?.dateOfBirth).getFullYear()}
               )
             </Text>
           </View>
 
           <Text style={styles.sectionTitle}>{t("Medical Conditions")}</Text>
           <View style={[styles.card, { backgroundColor: themeColors.card }]}>
-            <MedicalIDRow label="Conditions" value={medicalData.conditions} />
+            <MedicalIDRow
+              label="Conditions"
+              value={profile?.conditions.map((c: string) => t(c)).join(", ")}
+            />
             <MedicalIDRow
               label="Allergies"
-              value={medicalData.allergies}
+              value={profile?.allergies?.map((a: string) => t(a)).join(", ")}
               isCritical={true}
             />
             <MedicalIDRow
               label="Medications"
-              value={medicalData.medications}
+              value={profile?.medications}
               isLast={true}
             />
           </View>
@@ -108,25 +106,25 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
           <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <MedicalIDRow
               label="Blood type"
-              value={medicalData.bloodType}
+              value={profile?.bloodType}
               isCritical={true}
             />
-            <MedicalIDRow label="Weight" value={medicalData.weight} />
+            <MedicalIDRow label="Weight" value={profile?.weight + " kg"} />
             <MedicalIDRow
               label="Height"
-              value={medicalData.height}
+              value={profile?.height + " cm"}
               isLast={true}
             />
           </View>
 
-          <Text style={styles.sectionTitle}>{t("Other")}</Text>
+          {/* <Text style={styles.sectionTitle}>{t("Other")}</Text>
           <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <MedicalIDRow
               label="Organ Donor"
-              value={medicalData.organDonor}
+              value={profile?.organDonor}
               isLast={true}
             />
-          </View>
+          </View> */}
         </ScrollView>
       </SafeAreaView>
     </Modal>

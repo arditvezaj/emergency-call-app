@@ -2,6 +2,7 @@ import ControlledDateTimePicker from "@/components/form/ControlledDateTimePicker
 import ControlledInput from "@/components/form/ControlledInput";
 import FilesModal from "@/components/form/FilesModal";
 import MultiSelectComponent from "@/components/form/MultiSelectDropdown";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import {
@@ -10,10 +11,14 @@ import {
   conditionTypes,
 } from "@/constants/emergencyTypes";
 import { useAppSelector } from "@/redux/hooks";
+import {
+  useGetProfileQuery,
+  useUpdateProfileMutation,
+} from "@/redux/services/profile/api";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FieldValues, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
@@ -30,22 +35,56 @@ import {
 
 const EditProfile = () => {
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photoBase64, setPhotoBase64] = useState<string | null>(null);
   const [showFilesModal, setShowFilesModal] = useState(false);
-  const [bloodType, setBloodType] = useState<string>("0+");
-  const [allergies, setAllergies] = useState<string[]>(["Penicillin"]);
-  const [conditions, setConditions] = useState<string[]>(["Asthma"]);
+  const [bloodType, setBloodType] = useState<string>("");
+  const [allergies, setAllergies] = useState<string[]>([]);
+  const [conditions, setConditions] = useState<string[]>([]);
+
   const router = useRouter();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
+  const { data: profile, isLoading } = useGetProfileQuery({});
+  const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
 
-  const { control, handleSubmit } = useForm<FieldValues>({
+  const { control, handleSubmit, reset } = useForm<FieldValues>({
     defaultValues: {
-      name: "John Doe",
-      phone: "+1 (555) 123-4567",
-      medications: t("None"),
+      fullName: "",
+      phone: "",
+      medications: "",
       dateOfBirth: null,
+      weight: 0,
+      height: 0,
     },
   });
+
+  useEffect(() => {
+    if (!profile) return;
+
+    reset({
+      fullName: profile.fullName ?? "",
+      phone: profile.phoneNumber ?? "",
+      medications: profile.medications ?? "",
+      dateOfBirth: profile.dateOfBirth ? new Date(profile.dateOfBirth) : null,
+      weight: profile.weight ? String(profile.weight) : 0,
+      height: profile.height ? String(profile.height) : 0,
+      photoUri: profile.photoUri,
+    });
+
+    setBloodType(profile.bloodType ?? "");
+    setAllergies(profile.allergies ?? []);
+    setConditions(profile.conditions ?? []);
+    if (profile.photoUri) setPhotoUri(profile.photoUri);
+  }, [profile]);
+
+  if (isLoading) return <LoadingSpinner />;
+
+  const fullName: string = profile?.fullName ?? "";
+  const nameParts = fullName.trim().split(" ");
+  const initials =
+    (
+      (nameParts[0]?.charAt(0) ?? "") + (nameParts[1]?.charAt(0) ?? "")
+    ).toUpperCase() || "?";
 
   const handleSelectImage = async (fromGallery: boolean) => {
     setShowFilesModal(false);
@@ -68,31 +107,54 @@ const EditProfile = () => {
           allowsEditing: true,
           aspect: [1, 1],
           quality: 0.8,
+          base64: true,
         })
       : await ImagePicker.launchCameraAsync({
           allowsEditing: true,
           aspect: [1, 1],
           quality: 0.8,
+          base64: true,
         });
 
     if (!result.canceled && result.assets[0]) {
       setPhotoUri(result.assets[0].uri);
+      setPhotoBase64(result.assets[0].base64 ?? null);
     }
   };
 
-  const onSubmit = (data: FieldValues) => {
-    const profile = { ...data, bloodType, allergies, conditions, photoUri };
-    console.log("Saved profile:", profile);
-    Alert.alert(
-      t("Profile Updated"),
-      t("Your emergency medical ID has been securely saved."),
-    );
-    router.back();
+  const onSubmit = async (data: FieldValues) => {
+    const { fullName, weight, height, dateOfBirth, ...rest } = data;
+
+    try {
+      await updateProfile({
+        ...rest,
+        fullName,
+        weight: weight ? Number(weight) : undefined,
+        height: height ? Number(height) : undefined,
+        dateOfBirth:
+          dateOfBirth instanceof Date
+            ? dateOfBirth.toISOString()
+            : (dateOfBirth ?? undefined),
+        bloodType,
+        allergies,
+        conditions,
+        ...(photoBase64
+          ? { photoUri: `data:image/jpeg;base64,${photoBase64}` }
+          : {}),
+      }).unwrap();
+
+      Alert.alert(
+        t("Profile Updated"),
+        t("Your emergency medical ID has been securely saved."),
+      );
+      router.back();
+    } catch (err: any) {
+      Alert.alert(
+        t("Update Failed"),
+        err?.data?.message ?? t("Could not save profile. Please try again."),
+      );
+    }
   };
-
-  const backHandler = () => router.back();
-
-  const initials = `${control._defaultValues.firstName?.charAt(0) ?? "J"}${control._defaultValues.lastName?.charAt(0) ?? "D"}`;
 
   return (
     <ViewContainer>
@@ -101,7 +163,10 @@ const EditProfile = () => {
         style={{ flex: 1 }}
       >
         <View style={styles.header}>
-          <TouchableOpacity style={styles.headerButton} onPress={backHandler}>
+          <TouchableOpacity
+            style={styles.headerButton}
+            onPress={() => router.back()}
+          >
             <Ionicons name="chevron-back" size={28} color={themeColors.text} />
           </TouchableOpacity>
           <Text style={[styles.title, { color: themeColors.text }]}>
@@ -110,15 +175,22 @@ const EditProfile = () => {
           <TouchableOpacity
             style={styles.headerButton}
             onPress={handleSubmit(onSubmit)}
+            disabled={isSaving}
           >
-            <Text style={styles.saveText}>{t("Save")}</Text>
+            <Text
+              style={[styles.saveText, isSaving && styles.saveTextDisabled]}
+            >
+              {isSaving ? t("Saving…") : t("Save")}
+            </Text>
           </TouchableOpacity>
         </View>
 
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
         >
+          {/* Avatar */}
           <View style={styles.avatarSection}>
             <TouchableOpacity
               style={styles.profileAvatar}
@@ -139,11 +211,12 @@ const EditProfile = () => {
             </TouchableOpacity>
           </View>
 
+          {/* Personal Information */}
           <Text style={styles.sectionTitle}>{t("Personal Information")}</Text>
           <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <ControlledInput
               control={control}
-              name="name"
+              name="fullName"
               label="Full Name"
               placeholder="Enter your name"
               autoCapitalize="words"
@@ -168,8 +241,8 @@ const EditProfile = () => {
                 <ControlledInput
                   control={control}
                   name="weight"
-                  label="Weight"
-                  placeholder="Weight"
+                  label="Weight (kg)"
+                  placeholder="kg"
                   keyboardType="numeric"
                   returnKeyType="next"
                 />
@@ -178,8 +251,8 @@ const EditProfile = () => {
                 <ControlledInput
                   control={control}
                   name="height"
-                  label="Height"
-                  placeholder="Height"
+                  label="Height (cm)"
+                  placeholder="cm"
                   keyboardType="numeric"
                   returnKeyType="next"
                 />
@@ -187,8 +260,8 @@ const EditProfile = () => {
             </View>
           </View>
 
+          {/* Medical ID */}
           <Text style={styles.sectionTitle}>{t("Medical ID")}</Text>
-
           <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <MultiSelectComponent
               data={bloodTypes.map((type) => ({
@@ -267,6 +340,9 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: colors.primary,
   },
+  saveTextDisabled: {
+    opacity: 0.5,
+  },
   scrollContent: {
     paddingHorizontal: 20,
     paddingBottom: 40,
@@ -322,7 +398,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   card: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingBottom: 12,
