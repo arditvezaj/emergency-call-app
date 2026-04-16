@@ -218,9 +218,13 @@ const ReportEmergency = () => {
           ]}
         >
           <TouchableOpacity
-            style={styles.submitButton}
+            style={[
+              styles.submitButton,
+              loadingLocation && styles.submitButtonDisabled,
+            ]}
             activeOpacity={0.8}
             onPress={handleSendReport}
+            disabled={loadingLocation}
           >
             <Text style={styles.submitButtonText}>{t("Send Report")}</Text>
             <Ionicons name="send" size={20} color="#FFF" />
@@ -346,6 +350,9 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.4,
     shadowRadius: 12,
     elevation: 8,
+  },
+  submitButtonDisabled: {
+    opacity: 0.5,
   },
   submitButtonText: {
     color: "#FFFFFF",

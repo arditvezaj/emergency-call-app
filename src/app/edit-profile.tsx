@@ -4,7 +4,6 @@ import FilesModal from "@/components/form/FilesModal";
 import MultiSelectComponent from "@/components/form/MultiSelectDropdown";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import ViewContainer from "@/components/ui/ViewContainer";
-import { colors } from "@/constants/colors";
 import {
   allergyTypes,
   bloodTypes,
@@ -338,7 +337,7 @@ const styles = StyleSheet.create({
   saveText: {
     fontSize: 17,
     fontWeight: "600",
-    color: colors.primary,
+    color: "#007AFF",
   },
   saveTextDisabled: {
     opacity: 0.5,
