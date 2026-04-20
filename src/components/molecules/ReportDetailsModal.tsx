@@ -13,10 +13,23 @@ interface Props {
   toggleModal: () => void;
 }
 
+type StatusConfig = { badge: object; text: object; dot: string };
+
+const getStatusConfig = (status: string): StatusConfig => {
+  switch (status) {
+    case "Active":
+      return { badge: styles.badgeActive, text: styles.textActive, dot: "#FF9500" };
+    case "In Progress":
+      return { badge: styles.badgeInProgress, text: styles.textInProgress, dot: "#007AFF" };
+    default:
+      return { badge: styles.badgeResolved, text: styles.textResolved, dot: "#34C759" };
+  }
+};
+
 const ReportDetailsModal = ({ item, showModal, toggleModal }: Props) => {
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
-  const isActive = item.status === "Active";
+  const { badge, text, dot } = getStatusConfig(item.status);
   const typeInfo = emergencyTypes.find((e) => e.label === item.emergencyType);
   const iconName = typeInfo?.icon ?? "alert-circle";
   const iconColor = typeInfo?.color ?? "#8E8E93";
@@ -48,24 +61,9 @@ const ReportDetailsModal = ({ item, showModal, toggleModal }: Props) => {
             </Text>
             {/* <Text style={styles.heroSub}>{formatDate(item.createdAt)}</Text> */}
           </View>
-          <View
-            style={[
-              styles.heroBadge,
-              isActive ? styles.badgeActive : styles.badgeResolved,
-            ]}
-          >
-            <View
-              style={[
-                styles.heroBadgeDot,
-                { backgroundColor: isActive ? "#FF9500" : "#34C759" },
-              ]}
-            />
-            <Text
-              style={[
-                styles.heroBadgeText,
-                isActive ? styles.textActive : styles.textResolved,
-              ]}
-            >
+          <View style={[styles.heroBadge, badge]}>
+            <View style={[styles.heroBadgeDot, { backgroundColor: dot }]} />
+            <Text style={[styles.heroBadgeText, text]}>
               {t(item.status)}
             </Text>
           </View>
@@ -228,11 +226,17 @@ const styles = StyleSheet.create({
   badgeActive: {
     backgroundColor: "#FFF4E6",
   },
+  badgeInProgress: {
+    backgroundColor: "#E8F1FF",
+  },
   badgeResolved: {
     backgroundColor: "#E8F5E9",
   },
   textActive: {
     color: "#FF9500",
+  },
+  textInProgress: {
+    color: "#007AFF",
   },
   textResolved: {
     color: "#34C759",

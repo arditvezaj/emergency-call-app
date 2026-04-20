@@ -32,7 +32,7 @@ const ReportEmergency = () => {
   const router = useRouter();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
-  const [sendReport] = useCreateReportMutation();
+  const [sendReport, { isLoading: isSending }] = useCreateReportMutation();
 
   useEffect(() => {
     (async () => {
@@ -93,9 +93,11 @@ const ReportEmergency = () => {
         longitude,
         locationAddress,
         details,
-      });
+        centerId: null,
+      }).unwrap();
       router.push("/report-success");
-    } catch (error) {
+    } catch (error: any) {
+      Alert.alert(t("An Error Occurred"), t(error.data.message));
       console.log(error);
     }
   };
@@ -220,14 +222,20 @@ const ReportEmergency = () => {
           <TouchableOpacity
             style={[
               styles.submitButton,
-              loadingLocation && styles.submitButtonDisabled,
+              (loadingLocation || isSending) && styles.submitButtonDisabled,
             ]}
             activeOpacity={0.8}
             onPress={handleSendReport}
-            disabled={loadingLocation}
+            disabled={loadingLocation || isSending}
           >
-            <Text style={styles.submitButtonText}>{t("Send Report")}</Text>
-            <Ionicons name="send" size={20} color="#FFF" />
+            {isSending ? (
+              <ActivityIndicator color="#FFF" />
+            ) : (
+              <>
+                <Text style={styles.submitButtonText}>{t("Send Report")}</Text>
+                <Ionicons name="send" size={20} color="#FFF" />
+              </>
+            )}
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>

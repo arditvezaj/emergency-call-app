@@ -8,12 +8,32 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import ReportDetailsModal from "./ReportDetailsModal";
 
+type StatusConfig = {
+  badge: object;
+  text: object;
+};
+
+const getStatusConfig = (status: string): StatusConfig => {
+  switch (status) {
+    case "Active":
+      return { badge: styles.badgeActive, text: styles.statusTextActive };
+    case "In Progress":
+      return {
+        badge: styles.badgeInProgress,
+        text: styles.statusTextInProgress,
+      };
+    default:
+      return { badge: styles.badgeResolved, text: styles.statusTextResolved };
+  }
+};
+
 const ReportCard = ({ item }: { item: Report }) => {
   const [showModal, setShowModal] = useState(false);
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
-  const isActive = item.status === "Active";
+
   const typeInfo = emergencyTypes.find((e) => e.label === item.emergencyType);
+  const { badge, text } = getStatusConfig(item.status);
 
   return (
     <>
@@ -49,20 +69,8 @@ const ReportCard = ({ item }: { item: Report }) => {
         </View>
 
         <View style={styles.statusContainer}>
-          <View
-            style={[
-              styles.statusBadge,
-              isActive ? styles.badgeActive : styles.badgeResolved,
-            ]}
-          >
-            <Text
-              style={[
-                styles.statusText,
-                isActive ? styles.statusTextActive : styles.statusTextResolved,
-              ]}
-            >
-              {t(item.status)}
-            </Text>
+          <View style={[styles.statusBadge, badge]}>
+            <Text style={[styles.statusText, text]}>{t(item.status)}</Text>
           </View>
           <Ionicons
             name="chevron-forward"
@@ -144,6 +152,9 @@ const styles = StyleSheet.create({
   badgeActive: {
     backgroundColor: "#FFF4E6",
   },
+  badgeInProgress: {
+    backgroundColor: "#E8F1FF",
+  },
   badgeResolved: {
     backgroundColor: "#E8F5E9",
   },
@@ -153,6 +164,9 @@ const styles = StyleSheet.create({
   },
   statusTextActive: {
     color: "#FF9500",
+  },
+  statusTextInProgress: {
+    color: "#007AFF",
   },
   statusTextResolved: {
     color: "#34C759",

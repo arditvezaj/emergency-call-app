@@ -11,7 +11,7 @@ import { logoutAuth } from "../modules/auth/slice";
 export const ACCESS_KEY = "access_token";
 export const REFRESH_KEY = "refresh_token";
 
-export const baseUrl = "http://10.0.2.2:4321";
+export const baseUrl = "http://10.0.2.2:4321/api";
 
 const baseQuery = fetchBaseQuery({
   baseUrl,
