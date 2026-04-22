@@ -4,7 +4,6 @@ import ViewContainer from "@/components/ui/ViewContainer";
 import { categories, faqs } from "@/constants/helpCenter";
 import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -19,11 +18,8 @@ import {
 const HelpCenter = () => {
   const [searchText, setSearchText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const router = useRouter();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
-
-  const backHandler = () => router.back();
 
   const filteredFaqs = faqs.filter((faq) => {
     const matchesSearch =

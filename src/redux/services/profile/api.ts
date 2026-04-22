@@ -18,10 +18,10 @@ export const api = apiSlice.injectEndpoints({
       invalidatesTags: ["Profile"],
     }),
     changePassword: builder.mutation({
-      query: (newItem) => ({
-        url: `/password`,
-        method: "PUT",
-        body: newItem,
+      query: (body) => ({
+        url: `/profile/password`,
+        method: "PATCH",
+        body,
       }),
       invalidatesTags: ["Profile"],
     }),

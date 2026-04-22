@@ -27,7 +27,7 @@ const ReportEmergency = () => {
   const [longitude, setLongitude] = useState(0);
   const [locationAddress, setLocationAddress] = useState("");
   const [loadingLocation, setLoadingLocation] = useState(true);
-  const [emergencyType, setEmergencyType] = useState<null | string>(null);
+  const [emergencyTypeId, setEmergencyTypeId] = useState<null | string>(null);
   const [details, setDetails] = useState("");
   const router = useRouter();
   const { t } = useTranslation();
@@ -78,7 +78,11 @@ const ReportEmergency = () => {
   }, []);
 
   const handleSendReport = async () => {
-    if (!emergencyType) {
+    const selectedEmergencyType = emergencyTypes.find(
+      (item) => item.id === emergencyTypeId,
+    );
+
+    if (!selectedEmergencyType) {
       Alert.alert(
         t("Selection Required"),
         t("Please select the type of emergency."),
@@ -88,12 +92,13 @@ const ReportEmergency = () => {
 
     try {
       await sendReport({
-        emergencyType,
+        emergencyType: selectedEmergencyType.label,
+        stationType: selectedEmergencyType.stationType,
+        centerType: selectedEmergencyType.stationType,
         latitude,
         longitude,
         locationAddress,
         details,
-        centerId: null,
       }).unwrap();
       router.push("/report-success");
     } catch (error: any) {
@@ -156,7 +161,7 @@ const ReportEmergency = () => {
           <Text style={styles.sectionTitle}>{t("What is the emergency?")}</Text>
           <View style={styles.gridContainer}>
             {emergencyTypes.map((item) => {
-              const isSelected = emergencyType === item.label;
+              const isSelected = emergencyTypeId === item.id;
               return (
                 <TouchableOpacity
                   key={item.id}
@@ -170,7 +175,7 @@ const ReportEmergency = () => {
                       : { backgroundColor: themeColors.card },
                   ]}
                   activeOpacity={0.7}
-                  onPress={() => setEmergencyType(item.label)}
+                  onPress={() => setEmergencyTypeId(item.id)}
                 >
                   <MaterialCommunityIcons
                     name={item.icon}

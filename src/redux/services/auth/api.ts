@@ -6,6 +6,7 @@ import * as SecureStore from "expo-secure-store";
 type LoginRequest = {
   email: string;
   password: string;
+  platform: "mobile";
 };
 
 type RegisterRequest = {
@@ -25,23 +26,24 @@ type AuthResponse = {
 export const authApi = apiSlice.injectEndpoints({
   overrideExisting: true,
   endpoints: (builder) => ({
-    login: builder.mutation<AuthResponse, LoginRequest>({
+    login: builder.mutation<AuthResponse, Omit<LoginRequest, "platform">>({
       query: (body) => ({
         url: "/auth/login",
         method: "POST",
-        body,
+        body: { ...body, platform: "mobile" },
       }),
       invalidatesTags: ["Auth"],
       onQueryStarted: async (_, { queryFulfilled, dispatch }) => {
         try {
           const { data } = await queryFulfilled;
+          if (data.user.role !== "user") {
+            throw new Error("Not a user account");
+          }
           await SecureStore.setItemAsync(ACCESS_KEY, data.access_token);
           await SecureStore.setItemAsync(REFRESH_KEY, data.refresh_token);
           await SecureStore.setItemAsync("user", JSON.stringify(data.user));
           dispatch(loginAuth({ user: data.user }));
-        } catch (err: any) {
-          console.log(err);
-
+        } catch {
           // login failed — do nothing
         }
       },

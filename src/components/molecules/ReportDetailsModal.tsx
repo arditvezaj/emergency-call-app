@@ -137,7 +137,6 @@ const ReportDetailsModal = ({ item, showModal, toggleModal }: Props) => {
                 { backgroundColor: themeColors.borderColor },
               ]}
             />
-
             <View
               style={[
                 styles.detailsCard,
@@ -158,6 +157,41 @@ const ReportDetailsModal = ({ item, showModal, toggleModal }: Props) => {
               </View>
               <Text style={[styles.detailsText, { color: themeColors.text }]}>
                 {item.details}
+              </Text>
+            </View>
+          </>
+        )}
+
+        {!!item.note && (
+          <>
+            <View
+              style={[
+                styles.divider,
+                { backgroundColor: themeColors.borderColor },
+              ]}
+            />
+            <View
+              style={[
+                styles.detailsCard,
+                { backgroundColor: "#FFF4E6" },
+              ]}
+            >
+              <View style={styles.detailsHeader}>
+                <View
+                  style={[styles.infoIconBox, { backgroundColor: "#FF950018" }]}
+                >
+                  <Ionicons
+                    name="chatbubble-outline"
+                    size={16}
+                    color="#FF9500"
+                  />
+                </View>
+                <Text style={[styles.infoLabel, { color: "#FF9500" }]}>
+                  {t("Note from Center")}
+                </Text>
+              </View>
+              <Text style={[styles.detailsText, { color: "#1C1C1E" }]}>
+                {item.note}
               </Text>
             </View>
           </>

@@ -127,7 +127,7 @@ const EditProfile = () => {
     try {
       await updateProfile({
         ...rest,
-        fullName,
+        name: fullName,
         weight: weight ? Number(weight) : undefined,
         height: height ? Number(height) : undefined,
         dateOfBirth:

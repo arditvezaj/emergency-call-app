@@ -130,7 +130,7 @@ const EmergencyContactsModal = ({
                 />
               ) : (
                 <FlatList
-                  data={contacts?.data ?? []}
+                  data={contacts ?? []}
                   keyExtractor={(item) => item.id}
                   renderItem={({ item }) => (
                     <ContactCard

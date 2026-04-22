@@ -20,15 +20,12 @@ export type CreateContactDto = {
 export const contactsApi = apiSlice.injectEndpoints({
   overrideExisting: true,
   endpoints: (builder) => ({
-    getContacts: builder.query<{ data: Contact[] }, void>({
+    getContacts: builder.query<Contact[], void>({
       query: () => "/contacts",
       providesTags: (result) =>
-        result
+        Array.isArray(result)
           ? [
-              ...result.data.map(({ id }) => ({
-                type: "Contacts" as const,
-                id,
-              })),
+              ...result?.map(({ id }) => ({ type: "Contacts" as const, id })),
               { type: "Contacts", id: "LIST" },
             ]
           : [{ type: "Contacts", id: "LIST" }],

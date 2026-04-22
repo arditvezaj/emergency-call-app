@@ -1,23 +1,57 @@
 import { colors } from "./colors";
 import { MaterialIconType } from "./types";
 
+export type StationType = "POLICE" | "AMBULANCE" | "FIREFIGHTERS";
+
 export const emergencyTypes: {
   id: string;
   label: string;
   icon: MaterialIconType;
   color: string;
+  stationType: StationType;
 }[] = [
-  { id: "crash", label: "Car Crash", icon: "car-emergency", color: "#FF9500" },
+  {
+    id: "crash",
+    label: "Car Crash",
+    icon: "car-emergency",
+    color: "#FF9500",
+    stationType: "POLICE",
+  },
   {
     id: "medical",
     label: "Medical",
     icon: "medical-bag",
     color: colors.primary,
+    stationType: "AMBULANCE",
   },
-  { id: "fire", label: "Fire", icon: "fire", color: "#FF453A" },
-  { id: "violence", label: "Violence", icon: "run-fast", color: "#5E5CE6" },
-  { id: "rescue", label: "Rescue", icon: "lifebuoy", color: "#34C759" },
-  { id: "other", label: "Other", icon: "alert-circle", color: "#8E8E93" },
+  {
+    id: "fire",
+    label: "Fire",
+    icon: "fire",
+    color: "#FF453A",
+    stationType: "FIREFIGHTERS",
+  },
+  {
+    id: "violence",
+    label: "Violence",
+    icon: "run-fast",
+    color: "#5E5CE6",
+    stationType: "POLICE",
+  },
+  {
+    id: "rescue",
+    label: "Rescue",
+    icon: "lifebuoy",
+    color: "#34C759",
+    stationType: "FIREFIGHTERS",
+  },
+  {
+    id: "other",
+    label: "Other",
+    icon: "alert-circle",
+    color: "#8E8E93",
+    stationType: "POLICE",
+  },
 ];
 
 export const bloodTypes = [

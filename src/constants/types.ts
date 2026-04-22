@@ -79,9 +79,11 @@ export interface Report {
   id: string;
   emergencyType: string;
   createdAt: string;
+  updatedAt: string | null;
   latitude: number;
   longitude: number;
   locationAddress: string;
   status: string;
   details: string;
+  note: string | null;
 }

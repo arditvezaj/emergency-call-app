@@ -88,7 +88,7 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
           <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <MedicalIDRow
               label="Conditions"
-              value={profile?.conditions.map((c: string) => t(c)).join(", ")}
+              value={profile?.conditions?.map((c: string) => t(c)).join(", ")}
             />
             <MedicalIDRow
               label="Allergies"
@@ -109,10 +109,13 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
               value={profile?.bloodType}
               isCritical={true}
             />
-            <MedicalIDRow label="Weight" value={profile?.weight + " kg"} />
+            <MedicalIDRow
+              label="Weight"
+              value={profile?.weight ? `${profile?.weight} kg` : ""}
+            />
             <MedicalIDRow
               label="Height"
-              value={profile?.height + " cm"}
+              value={profile?.height ? `${profile?.height} cm` : ""}
               isLast={true}
             />
           </View>
