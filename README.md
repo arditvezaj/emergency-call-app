@@ -1,56 +1,104 @@
-# Welcome to your Expo app 👋
+# Emergency Call App
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+A mobile app for reporting emergencies in Kosovo, built with React Native, Expo SDK 54 and TypeScript. Users report an emergency with their GPS location in a few taps, or call the police, ambulance or fire service directly. The app is available in Albanian, English and Serbian, with light and dark mode.
 
-## Get started
+> **Status: in development.** The screens, emergency reporting flow, direct calling, settings and translations are built. Login and registration are UI only, the profile still shows placeholder data, and reports are sent to a local development API.
 
-1. Install dependencies
+## Features
 
-   ```bash
-   npm install
-   ```
+- **Emergency reporting:** a large pulsing button opens the report form. The app gets the user's GPS position (`expo-location`, highest accuracy), turns it into a street address, and lets the user pick a type (car crash, medical, fire, violence, rescue, other) and add details
+- **Direct calling:** one tap to call Police (192), Ambulance (194) or Firefighters (193), with a confirmation dialog before the call starts
+- **My reports:** a list of reports the user has sent
+- **Report confirmation:** a success screen after a report is submitted
+- **Medical ID:** blood type, allergies and medical conditions, picked from preset lists
+- **Emergency contacts:** a list of personal emergency contacts, managed from settings
+- **Settings:** language switch, dark mode, edit profile, help center, privacy policy, log out and delete account
+- **Translations:** Albanian (default), English and Serbian with `i18next`
+- **Theming:** light and dark color sets kept in Redux
 
-2. Start the app
+## Screens
 
-   ```bash
-   npx expo start
-   ```
+| Route | Screen |
+| --- | --- |
+| `/(tabs)` | Home: SOS button and direct-call services |
+| `/(tabs)/my-reports` | Reports the user has sent |
+| `/(tabs)/settings` | Settings |
+| `/add-report` | Emergency report form with location |
+| `/report-success` | Report confirmation |
+| `/edit-profile` | Edit profile |
+| `/help-center` | FAQ and help |
+| `/privacy-policy` | Privacy policy |
+| `/login`, `/register` | Sign-in and sign-up |
 
-In the output, you'll find options to open the app in a
+## Tech stack
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+| Area | Choice |
+| --- | --- |
+| Framework | React Native 0.81 + Expo SDK 54 |
+| UI library | React 19 |
+| Language | TypeScript |
+| Navigation | Expo Router 6 (bottom tabs) |
+| State and data | Redux Toolkit + RTK Query |
+| Forms | React Hook Form |
+| Location | `expo-location` (GPS and reverse geocoding) |
+| Translations | `i18next`, `react-i18next` |
+| Other | `expo-haptics`, `expo-image-picker`, `expo-secure-store`, `@react-native-community/datetimepicker`, `react-native-element-dropdown` |
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+## Project structure
 
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+src/
+  app/
+    (tabs)/            # Home (SOS), my reports, settings
+    add-report.tsx     # Report form with GPS location
+    report-success.tsx
+    edit-profile.tsx, help-center.tsx, privacy-policy.tsx
+    login.tsx, register.tsx
+  components/
+    molecules/, organisms/   # Services list, medical ID, emergency contacts, language picker, delete account
+    ui/                      # Shared layout components
+  constants/           # Colors, emergency types, blood types, allergies, conditions, help center content
+  redux/
+    services/          # RTK Query: base API and reports endpoints
+    modules/theme/     # Light/dark theme slice
+  utils/               # i18n setup, date helpers
+assets/locales/        # en.json, sq.json, sr.json
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Getting started
 
-### Other setup steps
+Requirements: Node.js 20 or newer, and Expo Go, a development build, or an Android/iOS simulator.
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+```bash
+npm install
+npx expo start
+```
 
-## Learn more
+The API address is set in `src/redux/services/api-slice.ts` (`BASE_URL`). It currently points to `http://10.0.2.2:4321`, which is the host machine as seen from the Android emulator. On a real phone, change it to your computer's local IP.
 
-To learn more about developing your project with Expo, look at the following resources:
+| Script | What it does |
+| --- | --- |
+| `npm start` | Starts the Expo dev server |
+| `npm run android` | Opens the app on Android |
+| `npm run ios` | Opens the app on iOS |
+| `npm run web` | Runs the app in the browser |
+| `npm run lint` | Runs ESLint |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Roadmap
 
-## Join the community
+- [ ] Connect login and registration to the backend, and store tokens in `expo-secure-store`
+- [ ] Load the real user profile and medical ID instead of placeholder data
+- [ ] Send the signed-in user's ID with each report
+- [ ] Notify emergency contacts when a report is sent
+- [ ] Move the API URL into environment config
+- [ ] Push notifications for report status updates
+- [ ] Real-time location sharing during an active emergency
 
-Join our community of developers creating universal apps.
+## Related repositories
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `emergency-call-backend`: NestJS + Supabase API
+- `emergency-call-dashboard`: Next.js admin dashboard
+
+## License
+
+MIT
