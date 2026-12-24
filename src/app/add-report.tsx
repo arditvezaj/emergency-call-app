@@ -1,18 +1,21 @@
 import Header from "@/components/atoms/Header";
 import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
-import { emergencyTypes } from "@/constants/emergencyTypes";
-import { useAppSelector } from "@/redux/hooks";
-import { useCreateReportMutation } from "@/redux/services/reports/api";
+import { emergencyTypes, nationalNumberFor } from "@/constants/emergencyTypes";
+import { useCurrentLocation } from "@/hooks/useCurrentLocation";
+import { useAppDispatch, useAppSelector } from "@/redux/hooks";
+import { submitReport } from "@/redux/modules/pending-report/slice";
+import { formatCoordinates, UNKNOWN_ADDRESS } from "@/utils/location";
+import { callNumber } from "@/utils/phone";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import * as Location from "expo-location";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   ScrollView,
   StyleSheet,
@@ -22,66 +25,57 @@ import {
   View,
 } from "react-native";
 
+/** How long sending waits for a position that is still being searched. */
+const WAIT_FOR_LOCATION_MS = 5000;
+
 const ReportEmergency = () => {
-  const [latitude, setLatitude] = useState(0);
-  const [longitude, setLongitude] = useState(0);
-  const [locationAddress, setLocationAddress] = useState("");
-  const [loadingLocation, setLoadingLocation] = useState(true);
   const [emergencyTypeId, setEmergencyTypeId] = useState<null | string>(null);
+  const [lifeInDanger, setLifeInDanger] = useState<boolean | null>(null);
+  const [typedAddress, setTypedAddress] = useState("");
   const [details, setDetails] = useState("");
+  const [isSending, setIsSending] = useState(false);
   const router = useRouter();
+  const dispatch = useAppDispatch();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
-  const [sendReport, { isLoading: isSending }] = useCreateReportMutation();
+  const hasUnsentReport = useAppSelector((state) => !!state.pendingReport.item);
+  const { status, fix, address, retry, waitForFix } = useCurrentLocation();
 
-  useEffect(() => {
-    (async () => {
-      let { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") {
-        setLocationAddress(t("Location permission denied"));
-        setLoadingLocation(false);
-        return;
-      }
+  const selectedEmergencyType = emergencyTypes.find(
+    (item) => item.id === emergencyTypeId,
+  );
+  const number = nationalNumberFor(selectedEmergencyType?.label);
 
-      try {
-        let location = await Location.getCurrentPositionAsync({
-          accuracy: Location.Accuracy.Highest,
-        });
-
-        let geocode = await Location.reverseGeocodeAsync({
-          latitude: location.coords.latitude,
-          longitude: location.coords.longitude,
-        });
-
-        if (geocode.length > 0) {
-          const { street, city, region, formattedAddress } = geocode[0];
-
-          setLocationAddress(
-            formattedAddress || `${street}, ${city}, ${region}`,
-          );
-          setLongitude(location.coords.longitude);
-
-          setLatitude(location.coords.latitude);
-        } else {
-          setLongitude(location.coords.longitude);
-          setLatitude(location.coords.latitude);
-          setLocationAddress(
-            `${location.coords.latitude}, ${location.coords.longitude}`,
-          );
-        }
-      } catch (error) {
-        setLocationAddress(t("Could not determine location"));
-      } finally {
-        setLoadingLocation(false);
-      }
-    })();
-  }, []);
-
-  const handleSendReport = async () => {
-    const selectedEmergencyType = emergencyTypes.find(
-      (item) => item.id === emergencyTypeId,
+  const send = async (emergencyType: string) => {
+    setIsSending(true);
+    const position = await waitForFix(WAIT_FOR_LOCATION_MS);
+    const result = await dispatch(
+      submitReport({
+        emergencyType,
+        latitude: position?.latitude ?? 0,
+        longitude: position?.longitude ?? 0,
+        locationAccuracy: position?.accuracy ?? undefined,
+        locationAddress:
+          typedAddress.trim() ||
+          address ||
+          (position ? formatCoordinates(position) : UNKNOWN_ADDRESS),
+        details: details.trim(),
+        severity: lifeInDanger ? "critical" : undefined,
+      }),
     );
+    setIsSending(false);
 
+    if (result.status === "sent") {
+      router.replace({
+        pathname: "/report/[id]",
+        params: { id: result.report.id, sent: "1" },
+      });
+    } else {
+      router.replace("/pending-report");
+    }
+  };
+
+  const handleSendReport = () => {
     if (!selectedEmergencyType) {
       Alert.alert(
         t("Selection Required"),
@@ -89,23 +83,33 @@ const ReportEmergency = () => {
       );
       return;
     }
+    const { label } = selectedEmergencyType;
 
-    try {
-      await sendReport({
-        emergencyType: selectedEmergencyType.label,
-        stationType: selectedEmergencyType.stationType,
-        centerType: selectedEmergencyType.stationType,
-        latitude,
-        longitude,
-        locationAddress,
-        details,
-      }).unwrap();
-      router.push("/report-success");
-    } catch (error: any) {
-      Alert.alert(t("An Error Occurred"), t(error.data.message));
-      console.log(error);
+    if (hasUnsentReport) {
+      Alert.alert(
+        t("Your last report was not sent"),
+        t("Sending this one replaces it."),
+        [
+          {
+            text: t("Open the last report"),
+            onPress: () => router.replace("/pending-report"),
+          },
+          { text: t("Send this one"), onPress: () => send(label) },
+        ],
+      );
+      return;
     }
+    void send(label);
   };
+
+  const locationTitle =
+    status === "loading"
+      ? t("Finding your location…")
+      : status === "denied"
+        ? t("Location permission denied")
+        : status === "unavailable"
+          ? t("Could not determine location")
+          : (address ?? (fix ? formatCoordinates(fix) : ""));
 
   return (
     <ViewContainer>
@@ -128,35 +132,71 @@ const ReportEmergency = () => {
               <Ionicons name="location" size={24} color="#007AFF" />
             </View>
             <View style={styles.locationTextContainer}>
-              {loadingLocation ? (
-                <View style={styles.locationLoadingContainer}>
+              <View style={styles.locationTitleRow}>
+                {status === "loading" && (
                   <ActivityIndicator size="small" color="#007AFF" />
-                  <Text
-                    style={[
-                      styles.locationLoadingText,
-                      { color: themeColors.text },
-                    ]}
-                  >
-                    {t("Loading...")}
-                  </Text>
-                </View>
-              ) : (
+                )}
+                <Text
+                  style={[styles.locationAddress, { color: themeColors.text }]}
+                >
+                  {locationTitle}
+                </Text>
+              </View>
+              {status === "found" && (
+                <Text style={styles.locationSubtitle}>
+                  {fix?.accuracy != null
+                    ? t("GPS found, accurate to about {{meters}} m", {
+                        meters: Math.round(fix.accuracy),
+                      })
+                    : t("GPS found")}
+                </Text>
+              )}
+              {status === "loading" && (
+                <Text style={styles.locationHint}>
+                  {t("You can fill in the rest and send already.")}
+                </Text>
+              )}
+              {(status === "denied" || status === "unavailable") && (
                 <>
-                  <Text
-                    style={[
-                      styles.locationAddress,
-                      { color: themeColors.text },
-                    ]}
+                  <Text style={styles.locationWarning}>
+                    {t(
+                      "Responders cannot see where you are. Type the address below or call.",
+                    )}
+                  </Text>
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    style={styles.locationAction}
+                    onPress={
+                      status === "denied"
+                        ? () => void Linking.openSettings()
+                        : retry
+                    }
                   >
-                    {locationAddress}
-                  </Text>
-                  <Text style={styles.locationSubtitle}>
-                    {t("Exact GPS coordinates acquired")}
-                  </Text>
+                    <Text style={styles.locationActionText}>
+                      {status === "denied"
+                        ? t("Open settings")
+                        : t("Try again")}
+                    </Text>
+                  </TouchableOpacity>
                 </>
               )}
             </View>
           </View>
+
+          {(status === "denied" || status === "unavailable") && (
+            <TextInput
+              style={[
+                styles.textInput,
+                styles.addressInput,
+                { backgroundColor: themeColors.card, color: themeColors.text },
+              ]}
+              accessibilityLabel={t("Address or description of the place")}
+              placeholder={t("Address or description of the place")}
+              placeholderTextColor="#8E8E93"
+              value={typedAddress}
+              onChangeText={setTypedAddress}
+            />
+          )}
 
           <Text style={styles.sectionTitle}>{t("What is the emergency?")}</Text>
           <View style={styles.gridContainer}>
@@ -196,6 +236,41 @@ const ReportEmergency = () => {
           </View>
 
           <Text style={styles.sectionTitle}>
+            {t("Is someone's life in danger right now?")}
+          </Text>
+          <View style={styles.dangerRow}>
+            {[true, false].map((value) => {
+              const isSelected = lifeInDanger === value;
+              const color = value ? colors.primary : "#007AFF";
+              return (
+                <TouchableOpacity
+                  key={String(value)}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: isSelected }}
+                  style={[
+                    styles.dangerOption,
+                    { backgroundColor: themeColors.card },
+                    isSelected && {
+                      borderColor: color,
+                      backgroundColor: `${color}15`,
+                    },
+                  ]}
+                  onPress={() => setLifeInDanger(isSelected ? null : value)}
+                >
+                  <Text
+                    style={[
+                      styles.dangerText,
+                      { color: isSelected ? color : themeColors.text },
+                    ]}
+                  >
+                    {value ? t("Yes") : t("No")}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <Text style={styles.sectionTitle}>
             {t("Additional Details (Optional)")}
           </Text>
           <TextInput
@@ -227,11 +302,11 @@ const ReportEmergency = () => {
           <TouchableOpacity
             style={[
               styles.submitButton,
-              (loadingLocation || isSending) && styles.submitButtonDisabled,
+              isSending && styles.submitButtonDisabled,
             ]}
             activeOpacity={0.8}
             onPress={handleSendReport}
-            disabled={loadingLocation || isSending}
+            disabled={isSending}
           >
             {isSending ? (
               <ActivityIndicator color="#FFF" />
@@ -241,6 +316,16 @@ const ReportEmergency = () => {
                 <Ionicons name="send" size={20} color="#FFF" />
               </>
             )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={styles.callLink}
+            onPress={() => callNumber(number)}
+          >
+            <Ionicons name="call" size={18} color={colors.primary} />
+            <Text style={styles.callLinkText}>
+              {t("Call {{number}} now", { number })}
+            </Text>
           </TouchableOpacity>
         </View>
       </KeyboardAvoidingView>
@@ -288,27 +373,37 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
   },
-  locationLoadingContainer: {
-    flex: 1,
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "center",
-    gap: 10,
-  },
-  locationLoadingText: {
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  locationAddress: {
-    fontSize: 16,
-    fontWeight: "700",
-    marginBottom: 4,
-  },
+  locationTitleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  locationAddress: { flexShrink: 1, fontSize: 16, fontWeight: "700" },
   locationSubtitle: {
+    marginTop: 4,
     fontSize: 13,
     color: "#34C759",
     fontWeight: "500",
   },
+  locationHint: { marginTop: 4, fontSize: 13, color: "#8E8E93" },
+  locationWarning: { marginTop: 4, fontSize: 13, color: colors.primary },
+  locationAction: { alignSelf: "flex-start", paddingVertical: 8 },
+  locationActionText: { fontSize: 15, fontWeight: "700", color: "#007AFF" },
+  addressInput: { height: 56, marginTop: -18, marginBottom: 30 },
+  dangerRow: { flexDirection: "row", gap: 12, marginBottom: 30 },
+  dangerOption: {
+    flex: 1,
+    paddingVertical: 16,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: "transparent",
+    alignItems: "center",
+  },
+  dangerText: { fontSize: 16, fontWeight: "700" },
+  callLink: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+    gap: 8,
+    paddingTop: 16,
+  },
+  callLinkText: { color: colors.primary, fontSize: 16, fontWeight: "700" },
   gridContainer: {
     flexDirection: "row",
     flexWrap: "wrap",

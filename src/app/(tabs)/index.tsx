@@ -1,3 +1,5 @@
+import NotificationBell from "@/components/atoms/NotificationBell";
+import PendingReportBanner from "@/components/molecules/PendingReportBanner";
 import ServicesList from "@/components/organisms/ServicesList";
 import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
@@ -41,20 +43,25 @@ const Emergency = () => {
         }),
       ]),
     ).start();
-  }, []);
+  }, [pulse]);
 
   return (
     <ViewContainer tabScreen>
+      <View>
+        <NotificationBell />
+      </View>
       <View style={styles.header}>
         <Text style={[styles.title, { color: themeColors.text }]}>
           {t("Emergency")}
         </Text>
         <Text style={styles.subtitle}>
           {t(
-            "Press the SOS button to alert all emergency contacts immediately.",
+            "Press the button to send your location and a report to the nearest emergency center.",
           )}
         </Text>
       </View>
+
+      <PendingReportBanner />
 
       <View style={styles.sosContainer}>
         <Animated.View style={{ transform: [{ scale: pulse }] }}>

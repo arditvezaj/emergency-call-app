@@ -1,6 +1,10 @@
+import NetInfo from "@react-native-community/netinfo";
 import { configureStore } from "@reduxjs/toolkit";
 import { setupListeners } from "@reduxjs/toolkit/query";
+import { AppState } from "react-native";
 import authReducer from "./modules/auth/slice";
+import locationSharingReducer from "./modules/location-sharing/slice";
+import pendingReportReducer from "./modules/pending-report/slice";
 import themeReducer from "./modules/theme/slice";
 import { apiSlice } from "./services/api-slice";
 import storageReducer from "./services/storage/api";
@@ -10,6 +14,8 @@ export const store = configureStore({
     [apiSlice.reducerPath]: apiSlice.reducer,
     auth: authReducer,
     theme: themeReducer,
+    locationSharing: locationSharingReducer,
+    pendingReport: pendingReportReducer,
     storage: storageReducer,
   },
   middleware: (getDefaultMiddleware) =>
@@ -34,7 +40,22 @@ export const store = configureStore({
   devTools: true,
 });
 
-setupListeners(store.dispatch);
+// Polling pauses in the background and continues when the app is back
+setupListeners(
+  store.dispatch,
+  (dispatch, { onFocus, onFocusLost, onOnline, onOffline }) => {
+    const appState = AppState.addEventListener("change", (state) => {
+      dispatch(state === "active" ? onFocus() : onFocusLost());
+    });
+    const unsubscribeNetwork = NetInfo.addEventListener(({ isConnected }) => {
+      dispatch(isConnected === false ? onOffline() : onOnline());
+    });
+    return () => {
+      appState.remove();
+      unsubscribeNetwork();
+    };
+  },
+);
 
 export type RootState = ReturnType<typeof store.getState>;
 export type AppDispatch = typeof store.dispatch;

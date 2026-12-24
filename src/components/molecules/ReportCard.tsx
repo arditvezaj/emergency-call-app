@@ -1,51 +1,34 @@
 import { emergencyTypes } from "@/constants/emergencyTypes";
+import { STATUS_COLORS } from "@/constants/reportStatus";
 import { Report } from "@/constants/types";
 import { useAppSelector } from "@/redux/hooks";
 import { formatDate } from "@/utils/date-utils";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import ReportDetailsModal from "./ReportDetailsModal";
-
-type StatusConfig = {
-  badge: object;
-  text: object;
-};
-
-const getStatusConfig = (status: string): StatusConfig => {
-  switch (status) {
-    case "Active":
-      return { badge: styles.badgeActive, text: styles.statusTextActive };
-    case "In Progress":
-      return {
-        badge: styles.badgeInProgress,
-        text: styles.statusTextInProgress,
-      };
-    default:
-      return { badge: styles.badgeResolved, text: styles.statusTextResolved };
-  }
-};
 
 const ReportCard = ({ item }: { item: Report }) => {
-  const [showModal, setShowModal] = useState(false);
+  const router = useRouter();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
 
   const typeInfo = emergencyTypes.find((e) => e.label === item.emergencyType);
-  const { badge, text } = getStatusConfig(item.status);
+  const status = STATUS_COLORS[item.status];
+
+  const openHandler = () =>
+    router.push({ pathname: "/report/[id]", params: { id: item.id } });
 
   return (
-    <>
       <TouchableOpacity
         style={[styles.card, { backgroundColor: themeColors.card }]}
         activeOpacity={0.8}
-        onPress={() => setShowModal(true)}
+        onPress={openHandler}
       >
         <View
           style={[
             styles.iconContainer,
-            { backgroundColor: `${typeInfo?.color}15` },
+            { backgroundColor: `${typeInfo?.color ?? "#8E8E93"}15` },
           ]}
         >
           <MaterialCommunityIcons
@@ -63,14 +46,16 @@ const ReportCard = ({ item }: { item: Report }) => {
           <View style={styles.locationRow}>
             <Ionicons name="location-outline" size={14} color="#8E8E93" />
             <Text style={styles.reportLocation} numberOfLines={1}>
-              {item.locationAddress}
+              {t(item.locationAddress)}
             </Text>
           </View>
         </View>
 
         <View style={styles.statusContainer}>
-          <View style={[styles.statusBadge, badge]}>
-            <Text style={[styles.statusText, text]}>{t(item.status)}</Text>
+          <View style={[styles.statusBadge, { backgroundColor: status.background }]}>
+            <Text style={[styles.statusText, { color: status.text }]}>
+              {t(item.status)}
+            </Text>
           </View>
           <Ionicons
             name="chevron-forward"
@@ -80,13 +65,6 @@ const ReportCard = ({ item }: { item: Report }) => {
           />
         </View>
       </TouchableOpacity>
-
-      <ReportDetailsModal
-        item={item}
-        showModal={showModal}
-        toggleModal={() => setShowModal(false)}
-      />
-    </>
   );
 };
 
@@ -149,26 +127,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 8,
   },
-  badgeActive: {
-    backgroundColor: "#FFF4E6",
-  },
-  badgeInProgress: {
-    backgroundColor: "#E8F1FF",
-  },
-  badgeResolved: {
-    backgroundColor: "#E8F5E9",
-  },
   statusText: {
     fontSize: 12,
     fontWeight: "700",
-  },
-  statusTextActive: {
-    color: "#FF9500",
-  },
-  statusTextInProgress: {
-    color: "#007AFF",
-  },
-  statusTextResolved: {
-    color: "#34C759",
   },
 });
