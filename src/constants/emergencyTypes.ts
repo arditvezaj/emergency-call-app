@@ -3,6 +3,13 @@ import { MaterialIconType } from "./types";
 
 export type StationType = "POLICE" | "AMBULANCE" | "FIREFIGHTERS";
 
+/** National emergency numbers. */
+export const EMERGENCY_NUMBERS: Record<StationType, string> = {
+  POLICE: "192",
+  FIREFIGHTERS: "193",
+  AMBULANCE: "194",
+};
+
 export const emergencyTypes: {
   id: string;
   label: string;
@@ -53,6 +60,12 @@ export const emergencyTypes: {
     stationType: "POLICE",
   },
 ];
+
+export const nationalNumberFor = (emergencyType?: string) =>
+  EMERGENCY_NUMBERS[
+    emergencyTypes.find((type) => type.label === emergencyType)?.stationType ??
+      "POLICE"
+  ];
 
 export const bloodTypes = [
   { id: "0+", title: "0+" },
