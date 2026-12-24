@@ -14,6 +14,9 @@ i18n.use(initReactI18next).init({
     sq: { translation: sq },
     sr: { translation: sr },
   },
+  // Whole sentences are used as keys, so "." and ":" are plain text
+  keySeparator: false,
+  nsSeparator: false,
   interpolation: {
     escapeValue: false,
   },
