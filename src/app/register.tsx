@@ -1,9 +1,12 @@
 import ControlledDateTimePicker from "@/components/form/ControlledDateTimePicker";
 import ControlledInput from "@/components/form/ControlledInput";
 import { useRegisterMutation } from "@/redux/services/auth/api";
+import { getErrorMessage } from "@/utils/api-error";
+import { chooseEmergencyCall } from "@/utils/phone";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { FieldValues, useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Alert,
@@ -27,6 +30,7 @@ type RegisterFormData = {
 
 const Register = () => {
   const router = useRouter();
+  const { t } = useTranslation();
   const [register, { isLoading }] = useRegisterMutation();
 
   const { control, handleSubmit, watch } = useForm<FieldValues>({
@@ -56,22 +60,13 @@ const Register = () => {
       }).unwrap();
 
       Alert.alert(
-        "Account Created",
-        "Your profile has been saved. Please log in.",
+        t("Account Created"),
+        t("Your profile has been saved. Please log in."),
         [{ text: "OK", onPress: () => router.replace("/login") }],
       );
-    } catch (err: any) {
-      const message =
-        err?.data?.message ?? "Registration failed. Please try again.";
-      Alert.alert("Sign Up Failed", message);
+    } catch (error) {
+      Alert.alert(t("Sign Up Failed"), getErrorMessage(error));
     }
-  };
-
-  const handleEmergencyBypass = () => {
-    Alert.alert(
-      "EMERGENCY",
-      "Bypassing registration to open emergency dialer!",
-    );
   };
 
   return (
@@ -86,8 +81,8 @@ const Register = () => {
       >
         <View style={styles.headerContainer}>
           <Ionicons name="shield-checkmark" size={60} color="#1D3557" />
-          <Text style={styles.title}>Create Account</Text>
-          <Text style={styles.subtitle}>Help responders know who you are.</Text>
+          <Text style={styles.title}>{t("Create Account")}</Text>
+          <Text style={styles.subtitle}>{t("Help responders know who you are.")}</Text>
         </View>
 
         <View style={styles.formContainer}>
@@ -191,7 +186,7 @@ const Register = () => {
             {isLoading ? (
               <ActivityIndicator color="#FFF" />
             ) : (
-              <Text style={styles.registerButtonText}>Sign Up</Text>
+              <Text style={styles.registerButtonText}>{t("Sign Up")}</Text>
             )}
           </TouchableOpacity>
 
@@ -201,31 +196,31 @@ const Register = () => {
             disabled={isLoading}
           >
             <Text style={styles.loginText}>
-              Already have an account?{" "}
-              <Text style={styles.loginTextBold}>Log in</Text>
+              {t("Already have an account?")}{" "}
+              <Text style={styles.loginTextBold}>{t("Log in")}</Text>
             </Text>
           </TouchableOpacity>
         </View>
 
         <View style={styles.dividerContainer}>
           <View style={styles.divider} />
-          <Text style={styles.dividerText}>OR</Text>
+          <Text style={styles.dividerText}>{t("OR")}</Text>
           <View style={styles.divider} />
         </View>
 
         <View style={styles.emergencyContainer}>
-          <Text style={styles.emergencyPrompt}>Need help right now?</Text>
+          <Text style={styles.emergencyPrompt}>{t("Need help right now?")}</Text>
           <TouchableOpacity
             style={styles.emergencyButton}
-            onPress={handleEmergencyBypass}
+            onPress={chooseEmergencyCall}
           >
             <Ionicons
-              name="warning"
+              name="call"
               size={24}
               color="#FFF"
               style={styles.emergencyIcon}
             />
-            <Text style={styles.emergencyButtonText}>SKIP TO EMERGENCY</Text>
+            <Text style={styles.emergencyButtonText}>{t("CALL FOR HELP")}</Text>
           </TouchableOpacity>
         </View>
       </ScrollView>

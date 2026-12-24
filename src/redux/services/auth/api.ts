@@ -36,15 +36,16 @@ export const authApi = apiSlice.injectEndpoints({
       onQueryStarted: async (_, { queryFulfilled, dispatch }) => {
         try {
           const { data } = await queryFulfilled;
-          if (data.user.role !== "user") {
-            throw new Error("Not a user account");
-          }
           await SecureStore.setItemAsync(ACCESS_KEY, data.access_token);
           await SecureStore.setItemAsync(REFRESH_KEY, data.refresh_token);
-          await SecureStore.setItemAsync("user", JSON.stringify(data.user));
-          dispatch(loginAuth({ user: data.user }));
+          // Only what the app needs: the profile photo alone can be megabytes,
+          // which is more than SecureStore can hold
+          const { id, fullName, email, role } = data.user;
+          const user: UserPayload = { id, fullName, email, role };
+          await SecureStore.setItemAsync("user", JSON.stringify(user));
+          dispatch(loginAuth({ user }));
         } catch {
-          // login failed — do nothing
+          // The screen shows why the login failed
         }
       },
     }),
@@ -69,9 +70,9 @@ export const authApi = apiSlice.injectEndpoints({
       }),
     }),
 
-    deleteAccount: builder.mutation<void, string>({
-      query: (userId) => ({
-        url: `/auth/users/${userId}`,
+    deleteAccount: builder.mutation<void, void>({
+      query: () => ({
+        url: "/profile",
         method: "DELETE",
       }),
     }),

@@ -1,6 +1,6 @@
 import { useAppSelector } from "@/redux/hooks";
-// import { useDeleteAccountMutation } from "@/redux/services/auth/api";
 import { useDeleteAccountMutation } from "@/redux/services/auth/api";
+import { getErrorMessage } from "@/utils/api-error";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -14,26 +14,24 @@ import Toast from "react-native-toast-message";
 import ModalContainer from "../ui/ModalContainer";
 
 interface Props {
-  personalNumber: string;
   showDeleteAccountModal: boolean;
   toggleDeleteAccountModal: () => void;
   logoutHandler: () => void;
 }
 
 const DeleteAccountModal = ({
-  personalNumber,
   showDeleteAccountModal,
   toggleDeleteAccountModal,
   logoutHandler,
 }: Props) => {
   const [confirm, setConfirm] = useState("");
-  const [deleteAccount] = useDeleteAccountMutation();
+  const [deleteAccount, { isLoading }] = useDeleteAccountMutation();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
 
   const deleteAccountHandler = async () => {
     try {
-      await deleteAccount(String(personalNumber)).unwrap();
+      await deleteAccount().unwrap();
       Toast.show({
         type: "success",
         text1: t("Account deleted successfully"),
@@ -45,7 +43,7 @@ const DeleteAccountModal = ({
       toggleDeleteAccountModal();
       Toast.show({
         type: "error",
-        text1: t("An error occurred, please try again later"),
+        text1: getErrorMessage(error),
         position: "top",
         visibilityTime: 3000,
       });
@@ -78,7 +76,7 @@ const DeleteAccountModal = ({
       </View>
       <Text style={[styles.text, { color: themeColors.text }]}>
         {t("To confirm, type ")}
-        <Text style={{ fontWeight: "700" }}>"{t("delete")}"</Text>
+        <Text style={{ fontWeight: "700" }}>&quot;{t("delete")}&quot;</Text>
         {t(" in the field below")}
       </Text>
       <TextInput
@@ -108,7 +106,7 @@ const DeleteAccountModal = ({
             },
           ]}
           onPress={deleteAccountHandler}
-          disabled={confirm !== t("delete")}
+          disabled={isLoading || confirm !== t("delete")}
         >
           <Text style={styles.buttonText}>{t("Delete")}</Text>
         </TouchableOpacity>

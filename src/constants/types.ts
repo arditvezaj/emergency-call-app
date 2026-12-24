@@ -69,21 +69,59 @@ export type MaterialIconType = React.ComponentProps<
 export type IoniconsIconType = React.ComponentProps<typeof Ionicons>["name"];
 
 export type UserPayload = {
-  userId: string;
+  id: string;
   fullName: string;
   email: string;
   role: string;
 };
 
+export type ReportStatus = "Active" | "In Progress" | "Resolved" | "Cancelled";
+
+export type Severity = "low" | "medium" | "high" | "critical";
+
 export interface Report {
   id: string;
+  centerId: string | null;
   emergencyType: string;
   createdAt: string;
   updatedAt: string | null;
   latitude: number;
   longitude: number;
+  locationAccuracy: number | null;
   locationAddress: string;
-  status: string;
+  status: ReportStatus;
+  severity: Severity;
   details: string;
   note: string | null;
+}
+
+export interface ReportEvent {
+  type:
+    | "created"
+    | "assigned"
+    | "status_changed"
+    | "location_updated"
+    | "cancelled";
+  fromStatus: ReportStatus | null;
+  toStatus: ReportStatus | null;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface ReportDetails extends Report {
+  center: {
+    centerName: string;
+    phoneNumber: string | null;
+    emergencyPhoneNumber: string | null;
+  } | null;
+  timeline: ReportEvent[];
+}
+
+export interface AppNotification {
+  id: string;
+  title: string;
+  message: string;
+  is_read: boolean;
+  report_id: string | null;
+  createdAt: string;
 }

@@ -17,13 +17,15 @@ export const api = apiSlice.injectEndpoints({
       }),
       invalidatesTags: ["Profile"],
     }),
-    changePassword: builder.mutation({
+    changePassword: builder.mutation<
+      unknown,
+      { currentPassword: string; newPassword: string }
+    >({
       query: (body) => ({
         url: `/profile/password`,
         method: "PATCH",
         body,
       }),
-      invalidatesTags: ["Profile"],
     }),
   }),
 });

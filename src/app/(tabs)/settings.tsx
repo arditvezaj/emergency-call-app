@@ -8,7 +8,6 @@ import MedicalIdModal from "@/components/organisms/MedicalIDModal";
 import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { selectCurrentUser } from "@/redux/modules/auth/slice";
 import { saveTheme } from "@/redux/modules/theme/slice";
 import { useLogoutSessionMutation } from "@/redux/services/auth/api";
 import { useGetProfileQuery } from "@/redux/services/profile/api";
@@ -46,7 +45,6 @@ const Settings = () => {
   const { mode, themeColors } = useAppSelector((state) => state.theme);
   const { t } = useTranslation();
   const { data: profile } = useGetProfileQuery({});
-  const currentUser = useAppSelector(selectCurrentUser);
 
   const [logout] = useLogoutMutation();
   const [logoutSession] = useLogoutSessionMutation();
@@ -133,6 +131,7 @@ const Settings = () => {
             bgColor="#FFEBEA"
             label={t("Medical ID")}
             onPress={() => setMedicalIdVisible(true)}
+            isLast={true}
           />
           {/* <SettingItem
             icon="location"
@@ -193,6 +192,18 @@ const Settings = () => {
           </TouchableOpacity>
         </View>
 
+        <Text style={styles.sectionTitle}>{t("Security")}</Text>
+        <View style={[styles.card, { backgroundColor: themeColors.card }]}>
+          <SettingItem
+            icon="key"
+            color="#5E5CE6"
+            bgColor="#EFEFFB"
+            label={t("Change password")}
+            onPress={() => router.push("/change-password")}
+            isLast={true}
+          />
+        </View>
+
         <Text style={styles.sectionTitle}>{t("Support")}</Text>
         <View style={[styles.card, { backgroundColor: themeColors.card }]}>
           <SettingItem
@@ -241,7 +252,6 @@ const Settings = () => {
         onClose={() => setEmergencyContactsVisible(false)}
       />
       <DeleteAccountModal
-        personalNumber={currentUser?.userId ?? ""}
         showDeleteAccountModal={showDeleteAccountModal}
         toggleDeleteAccountModal={toggleDeleteAccountModal}
         logoutHandler={logoutHandler}

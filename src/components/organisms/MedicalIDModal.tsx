@@ -2,6 +2,7 @@ import { useAppSelector } from "@/redux/hooks";
 import { useGetProfileQuery } from "@/redux/services/profile/api";
 import { formatDate } from "@/utils/date-utils";
 import { Ionicons } from "@expo/vector-icons";
+import { differenceInYears } from "date-fns";
 import { useTranslation } from "react-i18next";
 import {
   Image,
@@ -68,8 +69,11 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
             ) : (
               <View style={styles.avatar}>
                 <Text style={styles.avatarText}>
-                  {profile?.fullName.charAt(0) +
-                    profile?.fullName.split(" ")[1].charAt(0)}
+                  {(profile?.fullName ?? "")
+                    .split(" ")
+                    .slice(0, 2)
+                    .map((name: string) => name.charAt(0))
+                    .join("")}
                 </Text>
               </View>
             )}
@@ -77,10 +81,12 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
               {profile?.fullName}
             </Text>
             <Text style={styles.profileDob}>
-              {profile?.dateOfBirth ? formatDate(profile?.dateOfBirth) : ""} (
-              {new Date().getFullYear() -
-                new Date(profile?.dateOfBirth).getFullYear()}
-              )
+              {profile?.dateOfBirth
+                ? `${formatDate(profile.dateOfBirth)} (${differenceInYears(
+                    new Date(),
+                    new Date(profile.dateOfBirth),
+                  )})`
+                : ""}
             </Text>
           </View>
 

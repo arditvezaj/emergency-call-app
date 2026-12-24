@@ -1,6 +1,10 @@
 import { UserPayload } from "@/constants/types";
 import { loginAuth, logoutAuth } from "@/redux/modules/auth/slice";
-import { ACCESS_KEY, REFRESH_KEY, apiSlice } from "@/redux/services/api-slice";
+import {
+  ACCESS_KEY,
+  apiSlice,
+  clearStoredSession,
+} from "@/redux/services/api-slice";
 import * as SecureStore from "expo-secure-store";
 
 type AuthData = {
@@ -55,17 +59,15 @@ export const storageApi = apiSlice.injectEndpoints({
     logout: builder.mutation<boolean, void>({
       queryFn: async () => {
         try {
-          await SecureStore.deleteItemAsync(ACCESS_KEY);
-          await SecureStore.deleteItemAsync(REFRESH_KEY);
-          await SecureStore.deleteItemAsync("user");
+          await clearStoredSession();
           return { data: true };
         } catch (e: any) {
           return { error: e };
         }
       },
-      invalidatesTags: ["Auth"],
-
-      onQueryStarted: async (_, { dispatch }) => {
+      // Signed out only once the tokens are gone, or they would be restored
+      onQueryStarted: async (_, { dispatch, queryFulfilled }) => {
+        await queryFulfilled.catch(() => undefined);
         dispatch(logoutAuth());
       },
     }),

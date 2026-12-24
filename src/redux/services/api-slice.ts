@@ -1,4 +1,5 @@
 import {
+  BaseQueryApi,
   BaseQueryFn,
   createApi,
   FetchArgs,
@@ -6,15 +7,23 @@ import {
   FetchBaseQueryError,
 } from "@reduxjs/toolkit/query/react";
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 import { logoutAuth } from "../modules/auth/slice";
 
 export const ACCESS_KEY = "access_token";
 export const REFRESH_KEY = "refresh_token";
 
-export const baseUrl = "http://10.0.2.2:4321/api";
+// Android emulators reach the computer through 10.0.2.2
+const developmentUrl =
+  Platform.OS === "android"
+    ? "http://10.0.2.2:4321/api"
+    : "http://localhost:4321/api";
+
+export const baseUrl = process.env.EXPO_PUBLIC_API_URL || developmentUrl;
 
 const baseQuery = fetchBaseQuery({
   baseUrl,
+  timeout: 20_000,
   prepareHeaders: async (headers) => {
     headers.set("accept", "*/*");
     const token = await SecureStore.getItemAsync(ACCESS_KEY);
@@ -25,104 +34,97 @@ const baseQuery = fetchBaseQuery({
   },
 });
 
-let isRefreshing = false;
-let refreshQueue: Array<(token: string | null) => void> = [];
-
-const flushQueue = (token: string | null) => {
-  refreshQueue.forEach((cb) => cb(token));
-  refreshQueue = [];
+export const clearStoredSession = async () => {
+  await SecureStore.deleteItemAsync(ACCESS_KEY);
+  await SecureStore.deleteItemAsync(REFRESH_KEY);
+  await SecureStore.deleteItemAsync("user");
 };
+
+type RefreshResult = { ok: true } | { ok: false; error: FetchBaseQueryError };
+
+const SESSION_EXPIRED: FetchBaseQueryError = {
+  status: 401,
+  data: { message: "Session expired. Please log in again." },
+};
+
+const refreshSession = async (
+  api: BaseQueryApi,
+  extraOptions: object,
+): Promise<RefreshResult> => {
+  const refreshToken = await SecureStore.getItemAsync(REFRESH_KEY);
+  if (!refreshToken) return { ok: false, error: SESSION_EXPIRED };
+
+  const { data, error } = await baseQuery(
+    {
+      url: "/auth/refresh",
+      method: "POST",
+      body: { refresh_token: refreshToken },
+    },
+    // Several requests wait for this one, so it must not stop with the first
+    { ...api, signal: new AbortController().signal },
+    extraOptions,
+  );
+  if (error) return { ok: false, error };
+
+  // The user logged out in the meantime: do not bring the session back
+  if ((await SecureStore.getItemAsync(REFRESH_KEY)) !== refreshToken) {
+    return { ok: false, error: SESSION_EXPIRED };
+  }
+
+  const tokens = data as { access_token: string; refresh_token: string };
+  await SecureStore.setItemAsync(ACCESS_KEY, tokens.access_token);
+  await SecureStore.setItemAsync(REFRESH_KEY, tokens.refresh_token);
+  return { ok: true };
+};
+
+// Refresh tokens work once, so requests that fail together share one refresh
+let refreshing: Promise<RefreshResult> | null = null;
+
+const PUBLIC_PATHS = ["/auth/login", "/auth/register"];
 
 export const baseQueryWithReauth: BaseQueryFn<
   string | FetchArgs,
   unknown,
   FetchBaseQueryError
 > = async (args, api, extraOptions) => {
-  // If a refresh is already in progress, queue this request until it resolves
-  if (isRefreshing) {
-    const newToken = await new Promise<string | null>((resolve) => {
-      refreshQueue.push(resolve);
-    });
+  const url = typeof args === "string" ? args : args.url;
+  const tokenBefore = await SecureStore.getItemAsync(ACCESS_KEY);
+  const result = await baseQuery(args, api, extraOptions);
 
-    if (!newToken) {
-      return {
-        error: {
-          status: 401,
-          data: { message: "Session expired. Please log in again." },
-        } as FetchBaseQueryError,
-      };
-    }
-
-    const retryArgs =
-      typeof args === "string"
-        ? args
-        : {
-            ...args,
-            headers: {
-              ...(args.headers ?? {}),
-              Authorization: `Bearer ${newToken}`,
-            },
-          };
-
-    return baseQuery(retryArgs, api, extraOptions);
+  if (result.error?.status !== 401 || PUBLIC_PATHS.includes(url)) {
+    return result;
   }
 
-  let result = await baseQuery(args, api, extraOptions);
+  // Another request may have refreshed the session while this one was running
+  const tokenNow = await SecureStore.getItemAsync(ACCESS_KEY);
+  if (!tokenNow || tokenNow === tokenBefore) {
+    refreshing ??= refreshSession(api, extraOptions).finally(() => {
+      refreshing = null;
+    });
+    const refreshed = await refreshing;
 
-  if (result.error?.status === 401) {
-    isRefreshing = true;
-
-    try {
-      const refreshToken = await SecureStore.getItemAsync(REFRESH_KEY);
-
-      if (!refreshToken) throw new Error("No refresh token available");
-
-      const refreshResult = await baseQuery(
-        {
-          url: "/auth/refresh",
-          method: "POST",
-          body: { refresh_token: refreshToken },
-        },
-        api,
-        extraOptions,
-      );
-
-      if (refreshResult.data) {
-        const { access_token, refresh_token } = refreshResult.data as {
-          access_token: string;
-          refresh_token: string;
-        };
-
-        await SecureStore.setItemAsync(ACCESS_KEY, access_token);
-        await SecureStore.setItemAsync(REFRESH_KEY, refresh_token);
-
-        flushQueue(access_token);
-
-        // Retry the original request with the new token
-        result = await baseQuery(args, api, extraOptions);
-      } else {
-        await SecureStore.deleteItemAsync(ACCESS_KEY);
-        await SecureStore.deleteItemAsync(REFRESH_KEY);
-        await SecureStore.deleteItemAsync("user");
-        flushQueue(null);
+    if (!refreshed.ok) {
+      // Only the server may end a session; an outage must not log anyone out
+      if (refreshed.error.status === 401) {
+        await clearStoredSession();
         api.dispatch(logoutAuth());
       }
-    } catch {
-      await SecureStore.deleteItemAsync(ACCESS_KEY);
-      await SecureStore.deleteItemAsync(REFRESH_KEY);
-      await SecureStore.deleteItemAsync("user");
-      flushQueue(null);
-      api.dispatch(logoutAuth());
-    } finally {
-      isRefreshing = false;
+      return { error: refreshed.error };
     }
   }
 
-  return result;
+  return baseQuery(args, api, extraOptions);
 };
 
 export const apiSlice = createApi({
   baseQuery: baseQueryWithReauth,
-  tagTypes: ["Auth", "Users", "Report", "Profile", "Contacts"],
+  tagTypes: [
+    "Auth",
+    "Users",
+    "Report",
+    "Profile",
+    "Contacts",
+    "Notifications",
+  ],
   endpoints: () => ({}),
 });
