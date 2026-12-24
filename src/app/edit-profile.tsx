@@ -14,6 +14,7 @@ import {
   useGetProfileQuery,
   useUpdateProfileMutation,
 } from "@/redux/services/profile/api";
+import { getErrorMessage } from "@/utils/api-error";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
@@ -74,7 +75,7 @@ const EditProfile = () => {
     setAllergies(profile.allergies ?? []);
     setConditions(profile.conditions ?? []);
     if (profile.photoUri) setPhotoUri(profile.photoUri);
-  }, [profile]);
+  }, [profile, reset]);
 
   if (isLoading) return <LoadingSpinner />;
 
@@ -147,11 +148,8 @@ const EditProfile = () => {
         t("Your emergency medical ID has been securely saved."),
       );
       router.back();
-    } catch (err: any) {
-      Alert.alert(
-        t("Update Failed"),
-        err?.data?.message ?? t("Could not save profile. Please try again."),
-      );
+    } catch (error) {
+      Alert.alert(t("Update Failed"), getErrorMessage(error));
     }
   };
 

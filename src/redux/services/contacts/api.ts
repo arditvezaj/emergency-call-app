@@ -22,10 +22,11 @@ export const contactsApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
     getContacts: builder.query<Contact[], void>({
       query: () => "/contacts",
+      transformResponse: (response: { data: Contact[] }) => response.data,
       providesTags: (result) =>
-        Array.isArray(result)
+        result
           ? [
-              ...result?.map(({ id }) => ({ type: "Contacts" as const, id })),
+              ...result.map(({ id }) => ({ type: "Contacts" as const, id })),
               { type: "Contacts", id: "LIST" },
             ]
           : [{ type: "Contacts", id: "LIST" }],
@@ -37,6 +38,7 @@ export const contactsApi = apiSlice.injectEndpoints({
         method: "POST",
         body,
       }),
+      transformResponse: (response: { data: Contact }) => response.data,
       invalidatesTags: [{ type: "Contacts", id: "LIST" }],
     }),
 

@@ -3,6 +3,7 @@ import {
   useDeleteContactMutation,
   useGetContactsQuery,
 } from "@/redux/services/contacts/api";
+import { getErrorMessage } from "@/utils/api-error";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -36,7 +37,7 @@ const EmergencyContactsModal = ({
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
 
-  const { data: contacts, isLoading } = useGetContactsQuery();
+  const { data: contacts, error, isLoading } = useGetContactsQuery();
   const [deleteContact] = useDeleteContactMutation();
 
   const handleDelete = (id: string) => {
@@ -48,8 +49,8 @@ const EmergencyContactsModal = ({
         onPress: async () => {
           try {
             await deleteContact(id).unwrap();
-          } catch {
-            Alert.alert(t("Error"), t("Could not remove contact."));
+          } catch (error) {
+            Alert.alert(t("Could not remove contact."), getErrorMessage(error));
           }
         },
       },
@@ -146,7 +147,9 @@ const EmergencyContactsModal = ({
                   contentContainerStyle={styles.listContent}
                   ListEmptyComponent={
                     <Text style={styles.emptyText}>
-                      {t("No emergency contacts yet.")}
+                      {error
+                        ? getErrorMessage(error)
+                        : t("No emergency contacts yet.")}
                     </Text>
                   }
                 />

@@ -1,8 +1,8 @@
 import { useAppSelector } from "@/redux/hooks";
+import { callNumber } from "@/utils/phone";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import {
-  Linking,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -25,10 +25,7 @@ const ContactCard = ({ item, onDelete }: Props) => {
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
 
-  const callButtonHandler = () => {
-    const phoneNumber = item.phone.trim().replace(/\s/g, "");
-    Linking.openURL(`tel:${phoneNumber}`);
-  };
+  const callButtonHandler = () => callNumber(item.phone);
 
   return (
     <View style={[styles.card, { backgroundColor: themeColors.card }]}>

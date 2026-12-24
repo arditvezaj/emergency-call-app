@@ -1,10 +1,12 @@
 import { useAppSelector } from "@/redux/hooks";
 import { useCreateContactMutation } from "@/redux/services/contacts/api";
+import { getErrorMessage } from "@/utils/api-error";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -38,8 +40,8 @@ const AddContact = ({ setIsAdding }: AddContactProps) => {
       }).unwrap();
 
       setIsAdding(false);
-    } catch (err: any) {
-      console.log(err);
+    } catch (error) {
+      Alert.alert(t("Contact not saved"), getErrorMessage(error));
     }
   };
 
