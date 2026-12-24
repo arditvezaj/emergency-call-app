@@ -1,6 +1,9 @@
+import LocationSharingManager from "@/components/managers/LocationSharingManager";
+import PendingReportManager from "@/components/managers/PendingReportManager";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { setThemeFromSystem } from "@/redux/modules/theme/slice";
 import Providers from "@/redux/provider";
+import { apiSlice } from "@/redux/services/api-slice";
 import { useGetUserFromStorageQuery } from "@/redux/services/storage/api";
 import "@/utils/i18n";
 import { Stack, useRouter, useSegments } from "expo-router";
@@ -12,6 +15,7 @@ import {
   useColorScheme,
   View,
 } from "react-native";
+import Toast from "react-native-toast-message";
 
 const RootLayout = () => {
   const colorScheme = useColorScheme();
@@ -33,7 +37,16 @@ const RootLayout = () => {
     if (colorScheme === "light" || colorScheme === "dark") {
       dispatch(setThemeFromSystem(colorScheme));
     }
-  }, [colorScheme]);
+  }, [colorScheme, dispatch]);
+
+  // The next user of this phone must not see data of the previous one
+  const wasAuthenticated = useRef(false);
+  useEffect(() => {
+    if (wasAuthenticated.current && !isAuthenticated) {
+      dispatch(apiSlice.util.resetApiState());
+    }
+    wasAuthenticated.current = isAuthenticated;
+  }, [dispatch, isAuthenticated]);
 
   // Auth gate: only runs after the navigator has mounted (second+ render).
   // Handles logout redirect when the user is on a protected screen.
@@ -62,7 +75,13 @@ const RootLayout = () => {
         <Stack.Screen name="register" options={{ headerShown: false }} />
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="add-report" options={{ headerShown: false }} />
-        <Stack.Screen name="report-success" options={{ headerShown: false }} />
+        <Stack.Screen name="report/[id]" options={{ headerShown: false }} />
+        <Stack.Screen name="pending-report" options={{ headerShown: false }} />
+        <Stack.Screen name="notifications" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="change-password"
+          options={{ headerShown: false }}
+        />
         <Stack.Screen name="edit-profile" options={{ headerShown: false }} />
         <Stack.Screen name="help-center" options={{ headerShown: false }} />
         <Stack.Screen name="privacy-policy" options={{ headerShown: false }} />
@@ -75,7 +94,15 @@ const RootLayout = () => {
         </View>
       )}
 
+      {isAuthenticated && (
+        <>
+          <PendingReportManager />
+          <LocationSharingManager />
+        </>
+      )}
+
       <StatusBar style={mode === "dark" ? "light" : "dark"} />
+      <Toast />
     </>
   );
 };
