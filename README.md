@@ -1,56 +1,43 @@
-# Welcome to your Expo app 👋
+# EmergencyCall app
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The mobile app (Expo SDK 54, Expo Router) with which people report an emergency
+and follow their report. It talks to the EmergencyCall API
+(`emergency-call-backend`).
 
-## Get started
+## Start
 
-1. Install dependencies
+1. `npm install`
+2. `cp .env.example .env` and set `EXPO_PUBLIC_API_URL`. The file explains which
+   address to use for a simulator, an emulator and a real phone.
+3. `npx expo start`
 
-   ```bash
-   npm install
-   ```
+Restart Expo after changing `.env`. Store builds need an `https://` address.
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Checks
 
 ```bash
-npm run reset-project
+npx tsc --noEmit
+npx expo lint
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## Where things are
 
-### Other setup steps
+| Folder                      | Content                                                   |
+| --------------------------- | --------------------------------------------------------- |
+| `src/app`                   | Screens (file-based routes)                               |
+| `src/components`            | Shared components; `managers` run in the background       |
+| `src/redux/services`        | API calls                                                 |
+| `src/redux/modules`         | App state, such as unsent reports and location sharing    |
+| `src/constants`, `src/utils`| Emergency numbers, statuses, errors, location, phone calls|
+| `assets/locales`            | Texts in English, Albanian and Serbian                    |
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+## Rules worth knowing
 
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- A report counts as sent only after the server confirmed it. Until then it is
+  kept on the phone and shown as "Not sent yet", next to a call button.
+- Before an unsent report is sent again, the app checks whether the server
+  already has it. After 10 minutes it asks the user first.
+- Coordinates `0,0` mean "location unknown".
+- The live location is sent only while a report is open and the app is on the
+  screen. The user can stop it.
+- Every text goes through `t()` and needs an entry in all three language files.

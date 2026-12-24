@@ -38,6 +38,12 @@
       "expo-font",
       "expo-web-browser",
       "expo-secure-store",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "EmergencyCall sends your location to the emergency center when you report an emergency."
+        }
+      ],
       "@react-native-community/datetimepicker"
     ],
     "experiments": {
