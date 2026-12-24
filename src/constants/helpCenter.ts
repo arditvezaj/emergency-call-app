@@ -59,39 +59,39 @@ export const faqs: FAQItem[] = [
     categoryId: "1",
   },
   {
-    question: "How to trigger SOS silently?",
+    question: "Does the app make a sound when I send a report?",
     answer:
-      "Press and hold the SOS button for 3 seconds. The alert will be sent silently to your emergency contacts and dispatch without triggering any sound.",
+      "No. The report is sent without a sound. Your emergency contacts are not alerted by themselves: open the report and tap 'Text my emergency contacts'.",
     categoryId: "2",
   },
   {
     question: "How does real-time tracking work?",
     answer:
-      "When an SOS is triggered, your GPS location is continuously shared with dispatch and your emergency contacts until the emergency report is resolved or closed.",
+      "After you send a report, your location is shared with the emergency center while the app is open. It stops when the report is closed or when you tap Stop.",
     categoryId: "2",
   },
   {
     question: "Is my data shared with police?",
     answer:
-      "Your data is only shared with verified emergency dispatch centers. We do not share data with law enforcement or any third party unless legally required.",
+      "Your report goes to the emergency center that handles it. For crashes or violence that can be a police center.",
     categoryId: "4",
   },
   {
     question: "Is my location always being tracked?",
     answer:
-      "No. Location tracking is only active during an open SOS report. It stops automatically as soon as the report is closed.",
+      "No. Your location is only read while you write a report and while live sharing is on for an open report.",
     categoryId: "4",
   },
   {
     question: "What data is stored in my Medical ID?",
     answer:
-      "Your Medical ID stores your blood type, allergies, current medications, and medical conditions. This data is encrypted on your device and only transmitted to dispatched personnel during an active emergency.",
+      "Your Medical ID stores your blood type, allergies, current medications, and medical conditions. It is saved in your account, and the center that handles your report can see it while the report is open.",
     categoryId: "3",
   },
   {
     question: "Can responders see my Medical ID?",
     answer:
-      "Yes. When you trigger an emergency alert, your Medical ID is transmitted to the dispatched personnel so they can provide appropriate care.",
+      "Yes. The center that handles your report can see it while the report is open.",
     categoryId: "3",
   },
 ];
