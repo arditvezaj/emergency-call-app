@@ -360,5 +360,8 @@
   "0+": "0+",
   "0-": "0-",
   "Your report ({{type}}): {{status}}": "Vaša prijava ({{type}}): {{status}}",
-  "New status: {{status}}": "Novi status: {{status}}"
+  "New status: {{status}}": "Novi status: {{status}}",
+  "Report updates": "Novosti o prijavama",
+  "New message about your report ({{type}})": "Nova poruka o vašoj prijavi ({{type}})",
+  "Enter weight and height as numbers.": "Unesite težinu i visinu kao brojeve."
 }

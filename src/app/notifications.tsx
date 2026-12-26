@@ -31,6 +31,12 @@ const localize = (text: string, t: TFunction) => {
       status: t(title[2]),
     });
   }
+  const message = /^New message about your (.+) report$/.exec(text);
+  if (message) {
+    return t("New message about your report ({{type}})", {
+      type: t(message[1]),
+    });
+  }
   const change = /^Status changed to (.+)$/.exec(text);
   return change
     ? t("New status: {{status}}", { status: t(change[1]) })

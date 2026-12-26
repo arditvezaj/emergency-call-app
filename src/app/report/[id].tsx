@@ -10,6 +10,7 @@ import { colors } from "@/constants/colors";
 import { nationalNumberFor } from "@/constants/emergencyTypes";
 import { isOpen, STATUS_COLORS } from "@/constants/reportStatus";
 import type { IoniconsIconType, ReportDetails } from "@/constants/types";
+import { useRegisterPush } from "@/hooks/useRegisterPush";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { stopSharing } from "@/redux/modules/location-sharing/slice";
 import {
@@ -102,6 +103,7 @@ const ReportScreen = () => {
   });
   const [cancelReport, { isLoading: isCancelling }] = useCancelReportMutation();
   const [refreshing, setRefreshing] = useState(false);
+  const registerPush = useRegisterPush();
 
   const status = report?.status;
   useEffect(() => {
@@ -116,6 +118,12 @@ const ReportScreen = () => {
     nationalNumberFor(report?.emergencyType);
 
   const callHandler = () => callNumber(number);
+  // Someone can answer now, so this is when updates are worth asking for
+  const canGetUpdates = !!report?.centerId && isOpen(report.status);
+  useEffect(() => {
+    if (canGetUpdates) void registerPush({ ask: true });
+  }, [canGetUpdates, registerPush]);
+
   const homeHandler = () => router.dismissTo("/(tabs)");
 
   const refreshHandler = async () => {

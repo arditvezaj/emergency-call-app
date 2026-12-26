@@ -10,10 +10,13 @@ import { colors } from "@/constants/colors";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { saveTheme } from "@/redux/modules/theme/slice";
 import { useLogoutSessionMutation } from "@/redux/services/auth/api";
+import { useRemovePushTokenMutation } from "@/redux/services/notifications/api";
 import { useGetProfileQuery } from "@/redux/services/profile/api";
 import { useLogoutMutation } from "@/redux/services/storage/api";
 import i18n from "@/utils/i18n";
+import { registeredPushToken } from "@/hooks/useRegisterPush";
 import { Ionicons } from "@expo/vector-icons";
+import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -48,6 +51,7 @@ const Settings = () => {
 
   const [logout] = useLogoutMutation();
   const [logoutSession] = useLogoutSessionMutation();
+  const [removePushToken] = useRemovePushTokenMutation();
 
   const currentLang =
     LANGUAGES.find((l: { code: string }) => l.code === i18n.language) ??
@@ -63,11 +67,9 @@ const Settings = () => {
   const privacyPolicyHandler = () => router.push("/privacy-policy");
 
   const logoutHandler = async () => {
-    try {
-      await logoutSession().unwrap();
-    } catch {
-      // ignore — still clear local session even if backend call fails
-    }
+    const token = registeredPushToken();
+    // The results do not matter: the session on this phone ends either way
+    await Promise.all([token && removePushToken(token), logoutSession()]);
     await logout();
   };
 
@@ -105,7 +107,7 @@ const Settings = () => {
             </Text>
             <Text style={styles.profileSubtitle}>
               {t("Blood type")}:{" "}
-              <Text style={styles.bloodType}>{profile?.bloodType ?? "-"}</Text>
+              <Text style={styles.bloodType}>{profile?.bloodType ? t(profile.bloodType) : "-"}</Text>
             </Text>
           </View>
           <TouchableOpacity
@@ -237,7 +239,7 @@ const Settings = () => {
           <Text style={styles.logoutText}>{t("Log Out")}</Text>
         </TouchableOpacity>
 
-        <Text style={styles.versionText}>{t("App Version")} 2.4.0</Text>
+        <Text style={styles.versionText}>{t("App Version")} {Constants.expoConfig?.version}</Text>
       </ScrollView>
       <ChangeLanguage
         langModalVisible={langModalVisible}

@@ -7,7 +7,7 @@
   "Or call directly": "Ose telefono drejtpërdrejt",
   "No reports found.": "Nuk u gjet asnjë raport.",
   "Active": "Aktiv",
-  "Resolved": "Zgjedhur",
+  "Resolved": "Zgjidhur",
   "Car Crash": "Aksident",
   "Medical": "Mjekësor",
   "Fire": "Zjarr",
@@ -360,5 +360,8 @@
   "0+": "0+",
   "0-": "0-",
   "Your report ({{type}}): {{status}}": "Raporti yt ({{type}}): {{status}}",
-  "New status: {{status}}": "Statusi i ri: {{status}}"
+  "New status: {{status}}": "Statusi i ri: {{status}}",
+  "Report updates": "Përditësime të raporteve",
+  "New message about your report ({{type}})": "Mesazh i ri për raportin tënd ({{type}})",
+  "Enter weight and height as numbers.": "Shkruaj peshën dhe gjatësinë me numra."
 }

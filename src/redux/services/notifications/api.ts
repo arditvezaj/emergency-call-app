@@ -24,6 +24,23 @@ export const notificationsApi = apiSlice.injectEndpoints({
       query: () => ({ url: "/notifications/read-all", method: "PATCH" }),
       invalidatesTags: ["Notifications"],
     }),
+    savePushToken: builder.mutation<
+      unknown,
+      { token: string; language: string }
+    >({
+      query: (body) => ({
+        url: "/notifications/push-token",
+        method: "POST",
+        body,
+      }),
+    }),
+    removePushToken: builder.mutation<unknown, string>({
+      query: (token) => ({
+        url: "/notifications/push-token",
+        method: "DELETE",
+        body: { token },
+      }),
+    }),
   }),
 });
 
@@ -32,4 +49,6 @@ export const {
   useGetUnreadCountQuery,
   useMarkReadMutation,
   useMarkAllReadMutation,
+  useSavePushTokenMutation,
+  useRemovePushTokenMutation,
 } = notificationsApi;

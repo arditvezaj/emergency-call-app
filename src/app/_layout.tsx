@@ -1,5 +1,6 @@
 import LocationSharingManager from "@/components/managers/LocationSharingManager";
 import PendingReportManager from "@/components/managers/PendingReportManager";
+import PushNotificationsManager from "@/components/managers/PushNotificationsManager";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { loadTheme } from "@/redux/modules/theme/slice";
 import Providers from "@/redux/provider";
@@ -99,6 +100,7 @@ const RootLayout = () => {
         <>
           <PendingReportManager />
           <LocationSharingManager />
+          <PushNotificationsManager />
         </>
       )}
 

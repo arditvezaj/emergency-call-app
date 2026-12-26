@@ -360,5 +360,8 @@
   "0+": "0+",
   "0-": "0-",
   "Your report ({{type}}): {{status}}": "Your report ({{type}}): {{status}}",
-  "New status: {{status}}": "New status: {{status}}"
+  "New status: {{status}}": "New status: {{status}}",
+  "Report updates": "Report updates",
+  "New message about your report ({{type}})": "New message about your report ({{type}})",
+  "Enter weight and height as numbers.": "Enter weight and height as numbers."
 }

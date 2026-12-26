@@ -13,6 +13,20 @@ and follow their report. It talks to the EmergencyCall API
 
 Restart Expo after changing `.env`. Store builds need an `https://` address.
 
+## Push notifications
+
+The app tells the user about a new status or message, also when it is closed.
+This needs a one-time setup:
+
+1. `npx eas-cli@latest init` creates the Expo project and writes its
+   `extra.eas.projectId` to `app.json`. Without it the app runs without push.
+2. Add the FCM (Android) and APNs (iOS) credentials:
+   https://docs.expo.dev/push-notifications/push-notifications-setup/
+3. Use a development or store build. Expo Go on Android has no push support.
+
+The app asks for permission on the report screen once a center has the report,
+never while somebody is still trying to get help.
+
 ## Checks
 
 ```bash
@@ -40,4 +54,6 @@ npx expo lint
 - Coordinates `0,0` mean "location unknown".
 - The live location is sent only while a report is open and the app is on the
   screen. The user can stop it.
+- Push texts never show the emergency type or a message, because others can read
+  the lock screen.
 - Every text goes through `t()` and needs an entry in all three language files.
