@@ -1,7 +1,7 @@
 import LocationSharingManager from "@/components/managers/LocationSharingManager";
 import PendingReportManager from "@/components/managers/PendingReportManager";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
-import { setThemeFromSystem } from "@/redux/modules/theme/slice";
+import { loadTheme } from "@/redux/modules/theme/slice";
 import Providers from "@/redux/provider";
 import { apiSlice } from "@/redux/services/api-slice";
 import { useGetUserFromStorageQuery } from "@/redux/services/storage/api";
@@ -34,9 +34,8 @@ const RootLayout = () => {
   const isMounted = useRef(false);
 
   useEffect(() => {
-    if (colorScheme === "light" || colorScheme === "dark") {
-      dispatch(setThemeFromSystem(colorScheme));
-    }
+    // The choice made in the settings, or else the one of the phone
+    void dispatch(loadTheme());
   }, [colorScheme, dispatch]);
 
   // The next user of this phone must not see data of the previous one
@@ -65,6 +64,8 @@ const RootLayout = () => {
     } else if (isAuthenticated && inAuthRoute) {
       router.replace("/(tabs)");
     }
+    // `segments` and `router` are left out: this is only for sign-in and sign-out
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isAuthenticated, isRestoringSession]);
 
   return (
@@ -101,7 +102,8 @@ const RootLayout = () => {
         </>
       )}
 
-      <StatusBar style={mode === "dark" ? "light" : "dark"} />
+      {/* The login and register screens are always light */}
+      <StatusBar style={mode === "dark" && isAuthenticated ? "light" : "dark"} />
       <Toast />
     </>
   );
