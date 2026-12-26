@@ -1,34 +1,45 @@
+import { useLoginMutation } from "@/redux/services/auth/api";
+import { getErrorMessage } from "@/utils/api-error";
+import { chooseEmergencyCall } from "@/utils/phone";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
-    Alert,
-    KeyboardAvoidingView,
-    Platform,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Platform,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const router = useRouter();
+  const { t } = useTranslation();
 
-  const handleLogin = () => {
-    // Implement your authentication logic here
+  const [login, { isLoading }] = useLoginMutation();
+
+  const handleLogin = async () => {
     if (!email || !password) {
-      Alert.alert("Error", "Please enter both email and password.");
+      Alert.alert(
+        t("Login Failed"),
+        t("Please enter both email and password."),
+      );
       return;
     }
-    Alert.alert("Login", "Proceeding to user dashboard...");
-  };
 
-  const handleEmergencyBypass = () => {
-    // Navigate directly to the quick dial/report screen
-    Alert.alert("EMERGENCY", "Bypassing login to open emergency dialer!");
+    try {
+      await login({ email: email.trim(), password }).unwrap();
+      // The root layout opens the app once the session is stored
+    } catch (error) {
+      Alert.alert(t("Login Failed"), getErrorMessage(error));
+    }
   };
 
   const registerHandler = () => router.push("/register");
@@ -41,57 +52,67 @@ const Login = () => {
       <View style={styles.headerContainer}>
         <Ionicons name="warning" size={80} color="#E63946" />
         <Text style={styles.title}>RescueLine</Text>
-        <Text style={styles.subtitle}>Fast, reliable emergency reporting.</Text>
+        <Text style={styles.subtitle}>{t("Fast, reliable emergency reporting.")}</Text>
       </View>
 
       <View style={styles.inputContainer}>
         <TextInput
           style={styles.input}
-          placeholder="Email Address"
+          placeholder={t("Email Address")}
           placeholderTextColor="#A0A0A0"
           value={email}
-          onChangeText={(text) => setEmail(text)}
+          onChangeText={setEmail}
           keyboardType="email-address"
           autoCapitalize="none"
+          editable={!isLoading}
         />
         <TextInput
           style={styles.input}
-          placeholder="Password"
+          placeholder={t("Password")}
           placeholderTextColor="#A0A0A0"
           value={password}
-          onChangeText={(text) => setPassword(text)}
+          onChangeText={setPassword}
           secureTextEntry
+          editable={!isLoading}
         />
       </View>
 
       <View style={styles.buttonContainer}>
-        <TouchableOpacity style={styles.loginButton} onPress={handleLogin}>
-          <Text style={styles.loginButtonText}>Login</Text>
+        <TouchableOpacity
+          style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
+          onPress={handleLogin}
+          disabled={isLoading}
+        >
+          {isLoading ? (
+            <ActivityIndicator color="#FFF" />
+          ) : (
+            <Text style={styles.loginButtonText}>{t("Login")}</Text>
+          )}
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.registerTextContainer}
           onPress={registerHandler}
+          disabled={isLoading}
         >
           <Text style={styles.registerText}>
-            New here?{" "}
-            <Text style={styles.registerTextBold}>Create an account</Text>
+            {t("New here?")}{" "}
+            <Text style={styles.registerTextBold}>{t("Create an account")}</Text>
           </Text>
         </TouchableOpacity>
       </View>
 
       <View style={styles.dividerContainer}>
         <View style={styles.divider} />
-        <Text style={styles.dividerText}>OR</Text>
+        <Text style={styles.dividerText}>{t("OR")}</Text>
         <View style={styles.divider} />
       </View>
 
-      {/* EMERGENCY BYPASS BUTTON - Crucial for this specific app type */}
       <View style={styles.emergencyContainer}>
-        <Text style={styles.emergencyPrompt}>In immediate danger?</Text>
+        <Text style={styles.emergencyPrompt}>{t("In immediate danger?")}</Text>
         <TouchableOpacity
           style={styles.emergencyButton}
-          onPress={handleEmergencyBypass}
+          onPress={chooseEmergencyCall}
         >
           <Ionicons
             name="call"
@@ -99,10 +120,10 @@ const Login = () => {
             color="#FFF"
             style={styles.emergencyIcon}
           />
-          <Text style={styles.emergencyButtonText}>QUICK SOS / REPORT</Text>
+          <Text style={styles.emergencyButtonText}>{t("CALL FOR HELP")}</Text>
         </TouchableOpacity>
         <Text style={styles.emergencySubtext}>
-          No login required for life-threatening emergencies.
+          {t("You do not need an account to call.")}
         </Text>
       </View>
     </KeyboardAvoidingView>
@@ -130,6 +151,7 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   subtitle: {
+    textAlign: "center",
     fontSize: 16,
     color: "#457B9D",
     marginTop: 5,
@@ -158,6 +180,9 @@ const styles = StyleSheet.create({
     padding: 15,
     borderRadius: 10,
     alignItems: "center",
+  },
+  loginButtonDisabled: {
+    opacity: 0.7,
   },
   loginButtonText: {
     color: "#FFF",

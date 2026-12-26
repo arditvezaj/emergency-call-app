@@ -31,7 +31,7 @@ const TabLayout = () => {
       <Tabs.Screen
         name="my-reports"
         options={{
-          title: t("My Reports"),
+          title: t("Reports"),
           tabBarIcon: ({ color }) => (
             <FontAwesome size={28} name="list-alt" color={color} />
           ),

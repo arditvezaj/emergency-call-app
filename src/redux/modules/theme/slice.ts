@@ -1,5 +1,5 @@
 import { colors } from "@/constants/colors";
-import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
 import * as SecureStore from "expo-secure-store";
 import { Appearance } from "react-native";
 
@@ -45,13 +45,7 @@ const initialState: ThemeState = {
 const themeSlice = createSlice({
   name: "theme",
   initialState,
-  reducers: {
-    setThemeFromSystem: (state, action: PayloadAction<ThemeMode>) => {
-      state.mode = action.payload;
-      state.themeColors =
-        action.payload === "dark" ? colors.dark : colors.light;
-    },
-  },
+  reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(loadTheme.fulfilled, (state, action) => {
@@ -68,5 +62,4 @@ const themeSlice = createSlice({
   },
 });
 
-export const { setThemeFromSystem } = themeSlice.actions;
 export default themeSlice.reducer;

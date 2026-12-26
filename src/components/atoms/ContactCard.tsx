@@ -1,7 +1,13 @@
 import { useAppSelector } from "@/redux/hooks";
+import { callNumber } from "@/utils/phone";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 
 interface ContactCardProps {
   id: string;
@@ -10,9 +16,16 @@ interface ContactCardProps {
   phone: string;
 }
 
-const ContactCard = ({ item }: { item: ContactCardProps }) => {
+interface Props {
+  item: ContactCardProps;
+  onDelete?: (id: string) => void;
+}
+
+const ContactCard = ({ item, onDelete }: Props) => {
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
+
+  const callButtonHandler = () => callNumber(item.phone);
 
   return (
     <View style={[styles.card, { backgroundColor: themeColors.card }]}>
@@ -24,12 +37,22 @@ const ContactCard = ({ item }: { item: ContactCardProps }) => {
           <Text style={[styles.contactName, { color: themeColors.text }]}>
             {item.name}
           </Text>
-          <Text style={styles.relationText}>{t(item.relation)}</Text>
+          {!!item.relation && (
+            <Text style={styles.relationText}>{t(item.relation)}</Text>
+          )}
           <Text style={styles.phoneText}>{item.phone}</Text>
         </View>
-        <TouchableOpacity style={styles.callButton}>
+        <TouchableOpacity style={styles.callButton} onPress={callButtonHandler}>
           <Ionicons name="call" size={20} color="#FFFFFF" />
         </TouchableOpacity>
+        {onDelete && (
+          <TouchableOpacity
+            style={styles.deleteButton}
+            onPress={() => onDelete(item.id)}
+          >
+            <Ionicons name="trash-outline" size={18} color="#FF3B30" />
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );
@@ -71,5 +94,14 @@ const styles = StyleSheet.create({
     backgroundColor: "#34C759",
     justifyContent: "center",
     alignItems: "center",
+  },
+  deleteButton: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: "#FFF0F0",
+    justifyContent: "center",
+    alignItems: "center",
+    marginLeft: 8,
   },
 });

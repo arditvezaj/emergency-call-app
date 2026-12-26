@@ -1,11 +1,12 @@
 import { colors } from "@/constants/colors";
+import { EMERGENCY_NUMBERS } from "@/constants/emergencyTypes";
 import { useAppSelector } from "@/redux/hooks";
+import { callNumber } from "@/utils/phone";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
   Dimensions,
-  Linking,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -14,18 +15,18 @@ import {
 
 const { width } = Dimensions.get("window");
 
-const EMERGENCY_NUMBERS: Record<string, string> = {
-  Police: "192",
-  Ambulance: "194",
-  Firefighters: "193",
+const NUMBERS = {
+  Police: EMERGENCY_NUMBERS.POLICE,
+  Ambulance: EMERGENCY_NUMBERS.AMBULANCE,
+  Firefighters: EMERGENCY_NUMBERS.FIREFIGHTERS,
 };
 
 const ServicesList = () => {
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
 
-  const handleCall = (serviceKey: string) => {
-    const number = EMERGENCY_NUMBERS[serviceKey];
+  const handleCall = (serviceKey: keyof typeof NUMBERS) => {
+    const number = NUMBERS[serviceKey];
     const service = t(serviceKey);
     Alert.alert(
       t(`Call ${serviceKey}`, { service }),
@@ -38,7 +39,7 @@ const ServicesList = () => {
         {
           text: t("Call"),
           style: "destructive",
-          onPress: () => Linking.openURL(`tel:${number}`),
+          onPress: () => callNumber(number),
         },
       ],
     );

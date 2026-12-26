@@ -1,41 +1,34 @@
 import { emergencyTypes } from "@/constants/emergencyTypes";
+import { STATUS_COLORS } from "@/constants/reportStatus";
+import { Report } from "@/constants/types";
 import { useAppSelector } from "@/redux/hooks";
 import { formatDate } from "@/utils/date-utils";
 import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
-import { useState } from "react";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import ReportDetailsModal from "./ReportDetailsModal";
-
-interface Report {
-  id: string;
-  emergencyType: string;
-  createdAt: string;
-  latitude: number;
-  longitude: number;
-  locationAddress: string;
-  status: string;
-  details: string;
-}
 
 const ReportCard = ({ item }: { item: Report }) => {
-  const [showModal, setShowModal] = useState(false);
+  const router = useRouter();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
-  const isActive = item.status === "Active";
+
   const typeInfo = emergencyTypes.find((e) => e.label === item.emergencyType);
+  const status = STATUS_COLORS[item.status];
+
+  const openHandler = () =>
+    router.push({ pathname: "/report/[id]", params: { id: item.id } });
 
   return (
-    <>
       <TouchableOpacity
         style={[styles.card, { backgroundColor: themeColors.card }]}
         activeOpacity={0.8}
-        onPress={() => setShowModal(true)}
+        onPress={openHandler}
       >
         <View
           style={[
             styles.iconContainer,
-            { backgroundColor: `${typeInfo?.color}15` },
+            { backgroundColor: `${typeInfo?.color ?? "#8E8E93"}15` },
           ]}
         >
           <MaterialCommunityIcons
@@ -53,24 +46,14 @@ const ReportCard = ({ item }: { item: Report }) => {
           <View style={styles.locationRow}>
             <Ionicons name="location-outline" size={14} color="#8E8E93" />
             <Text style={styles.reportLocation} numberOfLines={1}>
-              {item.locationAddress}
+              {t(item.locationAddress)}
             </Text>
           </View>
         </View>
 
         <View style={styles.statusContainer}>
-          <View
-            style={[
-              styles.statusBadge,
-              isActive ? styles.badgeActive : styles.badgeResolved,
-            ]}
-          >
-            <Text
-              style={[
-                styles.statusText,
-                isActive ? styles.statusTextActive : styles.statusTextResolved,
-              ]}
-            >
+          <View style={[styles.statusBadge, { backgroundColor: status.background }]}>
+            <Text style={[styles.statusText, { color: status.text }]}>
               {t(item.status)}
             </Text>
           </View>
@@ -82,13 +65,6 @@ const ReportCard = ({ item }: { item: Report }) => {
           />
         </View>
       </TouchableOpacity>
-
-      <ReportDetailsModal
-        item={item}
-        showModal={showModal}
-        toggleModal={() => setShowModal(false)}
-      />
-    </>
   );
 };
 
@@ -151,20 +127,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     borderRadius: 8,
   },
-  badgeActive: {
-    backgroundColor: "#FFF4E6",
-  },
-  badgeResolved: {
-    backgroundColor: "#E8F5E9",
-  },
   statusText: {
     fontSize: 12,
     fontWeight: "700",
-  },
-  statusTextActive: {
-    color: "#FF9500",
-  },
-  statusTextResolved: {
-    color: "#34C759",
   },
 });

@@ -1,9 +1,9 @@
+import Header from "@/components/atoms/Header";
 import Collapsible from "@/components/ui/Collapsible";
 import ViewContainer from "@/components/ui/ViewContainer";
 import { categories, faqs } from "@/constants/helpCenter";
 import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -18,11 +18,8 @@ import {
 const HelpCenter = () => {
   const [searchText, setSearchText] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-  const router = useRouter();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
-
-  const backHandler = () => router.back();
 
   const filteredFaqs = faqs.filter((faq) => {
     const matchesSearch =
@@ -45,15 +42,7 @@ const HelpCenter = () => {
 
   return (
     <ViewContainer>
-      <View style={styles.header}>
-        <TouchableOpacity style={styles.backButton} onPress={backHandler}>
-          <Ionicons name="chevron-back" size={28} color={themeColors.text} />
-        </TouchableOpacity>
-        <Text style={[styles.title, { color: themeColors.text }]}>
-          {t("Help Center")}
-        </Text>
-        <View style={{ width: 32 }} />
-      </View>
+      <Header title="Help Center" backButton />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -174,15 +163,6 @@ const HelpCenter = () => {
 export default HelpCenter;
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: 20,
-    paddingVertical: 15,
-  },
-  title: { fontSize: 20, fontWeight: "700" },
-  backButton: { padding: 5, paddingLeft: 0 },
   scrollContent: { paddingHorizontal: 20, paddingBottom: 40 },
   sectionTitle: {
     fontSize: 14,

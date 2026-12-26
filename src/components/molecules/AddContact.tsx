@@ -1,7 +1,12 @@
 import { useAppSelector } from "@/redux/hooks";
+import { useCreateContactMutation } from "@/redux/services/contacts/api";
+import { getErrorMessage } from "@/utils/api-error";
 import { Ionicons } from "@expo/vector-icons";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ActivityIndicator,
+  Alert,
   ScrollView,
   StyleSheet,
   Text,
@@ -10,57 +15,45 @@ import {
   View,
 } from "react-native";
 
-interface ContactCardProps {
-  id: string;
-  name: string;
-  relation: string;
-  phone: string;
-}
-
 interface AddContactProps {
-  newName: string;
-  setNewName: React.Dispatch<React.SetStateAction<string>>;
-  newPhone: string;
-  setNewPhone: React.Dispatch<React.SetStateAction<string>>;
-  newRelation: string;
-  setNewRelation: React.Dispatch<React.SetStateAction<string>>;
-  contacts: ContactCardProps[];
-  setContacts: React.Dispatch<React.SetStateAction<ContactCardProps[]>>;
   setIsAdding: React.Dispatch<React.SetStateAction<boolean>>;
 }
 
-const AddContact = ({
-  newName,
-  setNewName,
-  newPhone,
-  setNewPhone,
-  newRelation,
-  setNewRelation,
-  contacts,
-  setContacts,
-  setIsAdding,
-}: AddContactProps) => {
+const AddContact = ({ setIsAdding }: AddContactProps) => {
+  const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [relation, setRelation] = useState("");
+
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
 
-  const handleAddContact = () => {
-    if (newName && newPhone) {
-      const newContact = {
-        id: Date.now().toString(),
-        name: newName,
-        phone: newPhone,
-        relation: newRelation,
-      };
-      setContacts([newContact, ...contacts]);
-      setNewName("");
-      setNewPhone("");
-      setNewRelation("");
+  const [createContact, { isLoading }] = useCreateContactMutation();
+
+  const handleSave = async () => {
+    if (!name.trim() || !phone.trim()) return;
+
+    try {
+      await createContact({
+        name: name.trim(),
+        phoneNumber: phone.trim(),
+        relationship: relation.trim() || undefined,
+      }).unwrap();
+
       setIsAdding(false);
+    } catch (error) {
+      Alert.alert(t("Contact not saved"), getErrorMessage(error));
     }
   };
+
+  const isValid = name.trim().length > 0 && phone.trim().length > 0;
+
   return (
-    <ScrollView contentContainerStyle={styles.formContainer}>
+    <ScrollView
+      contentContainerStyle={styles.formContainer}
+      keyboardShouldPersistTaps="handled"
+    >
       <Text style={styles.sectionTitle}>{t("Contact Details")}</Text>
+
       <View style={[styles.inputCard, { backgroundColor: themeColors.card }]}>
         <View
           style={[
@@ -78,10 +71,12 @@ const AddContact = ({
             style={[styles.textInput, { color: themeColors.text }]}
             placeholder={t("Full Name")}
             placeholderTextColor="#8E8E93"
-            value={newName}
-            onChangeText={setNewName}
+            value={name}
+            onChangeText={setName}
+            editable={!isLoading}
           />
         </View>
+
         <View
           style={[
             styles.inputRow,
@@ -99,10 +94,12 @@ const AddContact = ({
             placeholderTextColor="#8E8E93"
             placeholder={t("Phone Number")}
             keyboardType="phone-pad"
-            value={newPhone}
-            onChangeText={setNewPhone}
+            value={phone}
+            onChangeText={setPhone}
+            editable={!isLoading}
           />
         </View>
+
         <View style={[styles.inputRow, { borderBottomWidth: 0 }]}>
           <Ionicons
             name="heart-outline"
@@ -114,8 +111,9 @@ const AddContact = ({
             style={[styles.textInput, { color: themeColors.text }]}
             placeholder={t("Relationship (e.g. Spouse, Doctor)")}
             placeholderTextColor="#8E8E93"
-            value={newRelation}
-            onChangeText={setNewRelation}
+            value={relation}
+            onChangeText={setRelation}
+            editable={!isLoading}
           />
         </View>
       </View>
@@ -123,12 +121,16 @@ const AddContact = ({
       <TouchableOpacity
         style={[
           styles.saveButton,
-          (!newName || !newPhone) && styles.saveButtonDisabled,
+          (!isValid || isLoading) && styles.saveButtonDisabled,
         ]}
-        onPress={handleAddContact}
-        disabled={!newName || !newPhone}
+        onPress={handleSave}
+        disabled={!isValid || isLoading}
       >
-        <Text style={styles.saveButtonText}>{t("Save Contact")}</Text>
+        {isLoading ? (
+          <ActivityIndicator color="#FFFFFF" />
+        ) : (
+          <Text style={styles.saveButtonText}>{t("Save Contact")}</Text>
+        )}
       </TouchableOpacity>
     </ScrollView>
   );

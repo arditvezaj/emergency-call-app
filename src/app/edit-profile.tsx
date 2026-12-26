@@ -1,51 +1,121 @@
 import ControlledDateTimePicker from "@/components/form/ControlledDateTimePicker";
 import ControlledInput from "@/components/form/ControlledInput";
+import Header from "@/components/atoms/Header";
 import FilesModal from "@/components/form/FilesModal";
 import MultiSelectComponent from "@/components/form/MultiSelectDropdown";
+import ActionButton from "@/components/ui/ActionButton";
+import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import ViewContainer from "@/components/ui/ViewContainer";
-import { colors } from "@/constants/colors";
 import {
-    allergyTypes,
-    bloodTypes,
-    conditionTypes,
+  allergyTypes,
+  bloodTypes,
+  conditionTypes,
 } from "@/constants/emergencyTypes";
 import { useAppSelector } from "@/redux/hooks";
+import {
+  useGetProfileQuery,
+  useUpdateProfileMutation,
+} from "@/redux/services/profile/api";
+import { getErrorMessage } from "@/utils/api-error";
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FieldValues, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
-    Alert,
-    Image,
-    KeyboardAvoidingView,
-    Platform,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
+
+/** Undefined when empty. Many keyboards here type a comma: "70,5". */
+const toNumber = (value: unknown) => {
+  const text = String(value ?? "").trim().replace(",", ".");
+  return text ? Number(text) : undefined;
+};
 
 const EditProfile = () => {
   const [photoUri, setPhotoUri] = useState<string | null>(null);
+  const [photoBase64, setPhotoBase64] = useState<string | null>(null);
   const [showFilesModal, setShowFilesModal] = useState(false);
-  const [bloodType, setBloodType] = useState<string>("0+");
-  const [allergies, setAllergies] = useState<string[]>(["Penicillin"]);
-  const [conditions, setConditions] = useState<string[]>(["Asthma"]);
+  const [bloodType, setBloodType] = useState<string>("");
+  const [allergies, setAllergies] = useState<string[]>([]);
+  const [conditions, setConditions] = useState<string[]>([]);
+
   const router = useRouter();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
+  const {
+    data: profile,
+    error,
+    isFetching,
+    refetch,
+  } = useGetProfileQuery({});
+  const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
 
-  const { control, handleSubmit } = useForm<FieldValues>({
+  const { control, handleSubmit, reset } = useForm<FieldValues>({
     defaultValues: {
-      name: "John Doe",
-      phone: "+1 (555) 123-4567",
-      medications: t("None"),
+      fullName: "",
+      phone: "",
+      medications: "",
       dateOfBirth: null,
+      weight: "",
+      height: "",
     },
   });
+
+  useEffect(() => {
+    if (!profile) return;
+
+    reset({
+      fullName: profile.fullName ?? "",
+      phone: profile.phoneNumber ?? "",
+      medications: profile.medications ?? "",
+      dateOfBirth: profile.dateOfBirth ? new Date(profile.dateOfBirth) : null,
+      weight: profile.weight ? String(profile.weight) : "",
+      height: profile.height ? String(profile.height) : "",
+      photoUri: profile.photoUri,
+    });
+
+    setBloodType(profile.bloodType ?? "");
+    setAllergies(profile.allergies ?? []);
+    setConditions(profile.conditions ?? []);
+    if (profile.photoUri) setPhotoUri(profile.photoUri);
+  }, [profile, reset]);
+
+  // An empty form must not be saved: it would erase the medical data
+  if (!profile) {
+    if (isFetching || !error) return <LoadingSpinner />;
+    return (
+      <ViewContainer>
+        <Header title="Edit Profile" backButton />
+        <View style={styles.scrollContent}>
+          <Text style={[styles.errorText, { color: themeColors.text }]}>
+            {getErrorMessage(error)}
+          </Text>
+          <ActionButton
+            icon="refresh"
+            title={t("Try again")}
+            onPress={refetch}
+          />
+        </View>
+      </ViewContainer>
+    );
+  }
+
+  const fullName: string = profile?.fullName ?? "";
+  const nameParts = fullName.trim().split(" ");
+  const initials =
+    (
+      (nameParts[0]?.charAt(0) ?? "") + (nameParts[1]?.charAt(0) ?? "")
+    ).toUpperCase() || "?";
 
   const handleSelectImage = async (fromGallery: boolean) => {
     setShowFilesModal(false);
@@ -68,30 +138,60 @@ const EditProfile = () => {
           allowsEditing: true,
           aspect: [1, 1],
           quality: 0.8,
+          base64: true,
         })
       : await ImagePicker.launchCameraAsync({
           allowsEditing: true,
           aspect: [1, 1],
           quality: 0.8,
+          base64: true,
         });
 
     if (!result.canceled && result.assets[0]) {
       setPhotoUri(result.assets[0].uri);
+      setPhotoBase64(result.assets[0].base64 ?? null);
     }
   };
 
-  const onSubmit = (data: FieldValues) => {
-    const profile = { ...data, bloodType, allergies, conditions, photoUri };
-    console.log("Saved profile:", profile);
-    Alert.alert(
-      t("Profile Updated"),
-      t("Your emergency medical ID has been securely saved."),
-    );
+  const onSubmit = async (data: FieldValues) => {
+    const { fullName, dateOfBirth, ...rest } = data;
+    const weight = toNumber(data.weight);
+    const height = toNumber(data.height);
+    if (Number.isNaN(weight) || Number.isNaN(height)) {
+      Alert.alert(
+        t("Update Failed"),
+        t("Enter weight and height as numbers."),
+      );
+      return;
+    }
+
+    try {
+      await updateProfile({
+        ...rest,
+        name: fullName,
+        weight,
+        height,
+        dateOfBirth:
+          dateOfBirth instanceof Date
+            ? dateOfBirth.toISOString()
+            : (dateOfBirth ?? undefined),
+        bloodType,
+        allergies,
+        conditions,
+        ...(photoBase64
+          ? { photoUri: `data:image/jpeg;base64,${photoBase64}` }
+          : {}),
+      }).unwrap();
+
+      Alert.alert(
+        t("Profile Updated"),
+        t("Your emergency medical ID has been securely saved."),
+      );
+      router.back();
+    } catch (error) {
+      Alert.alert(t("Update Failed"), getErrorMessage(error));
+    }
   };
-
-  const backHandler = () => router.back();
-
-  const initials = `${control._defaultValues.firstName?.charAt(0) ?? "J"}${control._defaultValues.lastName?.charAt(0) ?? "D"}`;
 
   return (
     <ViewContainer>
@@ -100,7 +200,10 @@ const EditProfile = () => {
         style={{ flex: 1 }}
       >
         <View style={styles.header}>
-          <TouchableOpacity style={styles.headerButton} onPress={backHandler}>
+          <TouchableOpacity
+            style={styles.headerButton}
+            onPress={() => router.back()}
+          >
             <Ionicons name="chevron-back" size={28} color={themeColors.text} />
           </TouchableOpacity>
           <Text style={[styles.title, { color: themeColors.text }]}>
@@ -109,15 +212,22 @@ const EditProfile = () => {
           <TouchableOpacity
             style={styles.headerButton}
             onPress={handleSubmit(onSubmit)}
+            disabled={isSaving}
           >
-            <Text style={styles.saveText}>{t("Save")}</Text>
+            <Text
+              style={[styles.saveText, isSaving && styles.saveTextDisabled]}
+            >
+              {isSaving ? t("Saving…") : t("Save")}
+            </Text>
           </TouchableOpacity>
         </View>
 
         <ScrollView
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.scrollContent}
+          keyboardShouldPersistTaps="handled"
         >
+          {/* Avatar */}
           <View style={styles.avatarSection}>
             <TouchableOpacity
               style={styles.profileAvatar}
@@ -138,11 +248,12 @@ const EditProfile = () => {
             </TouchableOpacity>
           </View>
 
+          {/* Personal Information */}
           <Text style={styles.sectionTitle}>{t("Personal Information")}</Text>
           <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <ControlledInput
               control={control}
-              name="name"
+              name="fullName"
               label="Full Name"
               placeholder="Enter your name"
               autoCapitalize="words"
@@ -167,8 +278,8 @@ const EditProfile = () => {
                 <ControlledInput
                   control={control}
                   name="weight"
-                  label="Weight"
-                  placeholder="Weight"
+                  label="Weight (kg)"
+                  placeholder="kg"
                   keyboardType="numeric"
                   returnKeyType="next"
                 />
@@ -177,8 +288,8 @@ const EditProfile = () => {
                 <ControlledInput
                   control={control}
                   name="height"
-                  label="Height"
-                  placeholder="Height"
+                  label="Height (cm)"
+                  placeholder="cm"
                   keyboardType="numeric"
                   returnKeyType="next"
                 />
@@ -186,15 +297,15 @@ const EditProfile = () => {
             </View>
           </View>
 
+          {/* Medical ID */}
           <Text style={styles.sectionTitle}>{t("Medical ID")}</Text>
-
           <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <MultiSelectComponent
               data={bloodTypes.map((type) => ({
                 id: type.id,
                 title: t(type.title),
               }))}
-              value={t(bloodType)}
+              value={bloodType}
               onChange={setBloodType}
               label="Blood type"
               placeholder="Select blood type"
@@ -264,11 +375,19 @@ const styles = StyleSheet.create({
   saveText: {
     fontSize: 17,
     fontWeight: "600",
-    color: colors.primary,
+    color: "#007AFF",
+  },
+  saveTextDisabled: {
+    opacity: 0.5,
   },
   scrollContent: {
     paddingHorizontal: 20,
     paddingBottom: 40,
+  },
+  errorText: {
+    marginVertical: 24,
+    textAlign: "center",
+    fontSize: 15,
   },
   avatarSection: {
     alignItems: "center",
@@ -321,7 +440,6 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   card: {
-    backgroundColor: "#FFFFFF",
     borderRadius: 16,
     paddingHorizontal: 16,
     paddingBottom: 12,

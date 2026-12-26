@@ -1,8 +1,15 @@
 import { useAppSelector } from "@/redux/hooks";
+import {
+  useDeleteContactMutation,
+  useGetContactsQuery,
+} from "@/redux/services/contacts/api";
+import { getErrorMessage } from "@/utils/api-error";
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  ActivityIndicator,
+  Alert,
   FlatList,
   KeyboardAvoidingView,
   Modal,
@@ -21,48 +28,38 @@ interface EmergencyContactsModalProps {
   onClose: () => void;
 }
 
-interface ContactCardProps {
-  id: string;
-  name: string;
-  relation: string;
-  phone: string;
-}
-
 const EmergencyContactsModal = ({
   visible,
   onClose,
 }: EmergencyContactsModalProps) => {
   const [isAdding, setIsAdding] = useState(false);
-  const [newName, setNewName] = useState("");
-  const [newPhone, setNewPhone] = useState("");
-  const [newRelation, setNewRelation] = useState("");
-  const [contacts, setContacts] = useState([
-    {
-      id: "1",
-      name: "Jane Doe",
-      relation: "Spouse",
-      phone: "+1 (555) 987-6543",
-    },
-    {
-      id: "2",
-      name: "Robert Smith",
-      relation: "Brother",
-      phone: "+1 (555) 234-5678",
-    },
-  ]);
+
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
 
-  const renderItem = ({ item }: { item: ContactCardProps }) => (
-    <ContactCard item={item} />
-  );
+  const { data: contacts, error, isLoading } = useGetContactsQuery();
+  const [deleteContact] = useDeleteContactMutation();
+
+  const handleDelete = (id: string) => {
+    Alert.alert(t("Remove Contact"), t("Are you sure?"), [
+      { text: t("Cancel"), style: "cancel" },
+      {
+        text: t("Remove"),
+        style: "destructive",
+        onPress: async () => {
+          try {
+            await deleteContact(id).unwrap();
+          } catch (error) {
+            Alert.alert(t("Could not remove contact."), getErrorMessage(error));
+          }
+        },
+      },
+    ]);
+  };
 
   const closeModalHandler = () => {
-    setNewName("");
-    setNewPhone("");
-    setNewRelation("");
-    onClose();
     setIsAdding(false);
+    onClose();
   };
 
   return (
@@ -126,25 +123,40 @@ const EmergencyContactsModal = ({
                 </Text>
               </TouchableOpacity>
 
-              <FlatList
-                data={contacts}
-                keyExtractor={(item) => item.id}
-                renderItem={renderItem}
-                contentContainerStyle={styles.listContent}
-              />
+              {isLoading ? (
+                <ActivityIndicator
+                  style={styles.loader}
+                  size="large"
+                  color="#007AFF"
+                />
+              ) : (
+                <FlatList
+                  data={contacts ?? []}
+                  keyExtractor={(item) => item.id}
+                  renderItem={({ item }) => (
+                    <ContactCard
+                      item={{
+                        id: item.id,
+                        name: item.name,
+                        phone: item.phoneNumber,
+                        relation: item.relationship ?? "",
+                      }}
+                      onDelete={handleDelete}
+                    />
+                  )}
+                  contentContainerStyle={styles.listContent}
+                  ListEmptyComponent={
+                    <Text style={styles.emptyText}>
+                      {error
+                        ? getErrorMessage(error)
+                        : t("No emergency contacts yet.")}
+                    </Text>
+                  }
+                />
+              )}
             </>
           ) : (
-            <AddContact
-              newName={newName}
-              setNewName={setNewName}
-              newPhone={newPhone}
-              setNewPhone={setNewPhone}
-              newRelation={newRelation}
-              setNewRelation={setNewRelation}
-              contacts={contacts}
-              setContacts={setContacts}
-              setIsAdding={setIsAdding}
-            />
+            <AddContact setIsAdding={setIsAdding} />
           )}
         </KeyboardAvoidingView>
       </SafeAreaView>
@@ -175,9 +187,7 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     marginLeft: 8,
   },
-  closeButton: {
-    padding: 8,
-  },
+  closeButton: { padding: 8 },
   closeText: {
     fontSize: 17,
     fontWeight: "600",
@@ -206,4 +216,11 @@ const styles = StyleSheet.create({
   },
   addContactText: { fontSize: 16, fontWeight: "600", color: "#007AFF" },
   listContent: { paddingHorizontal: 20 },
+  loader: { marginTop: 40 },
+  emptyText: {
+    textAlign: "center",
+    color: "#8E8E93",
+    fontSize: 15,
+    marginTop: 40,
+  },
 });

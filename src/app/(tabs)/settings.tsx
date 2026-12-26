@@ -1,3 +1,4 @@
+import Header from "@/components/atoms/Header";
 import DeleteAccountComponent from "@/components/molecules/DeleteAccountComponent";
 import SettingItem from "@/components/molecules/SettingsItem";
 import ChangeLanguage from "@/components/organisms/ChangeLanguage";
@@ -8,12 +9,19 @@ import ViewContainer from "@/components/ui/ViewContainer";
 import { colors } from "@/constants/colors";
 import { useAppDispatch, useAppSelector } from "@/redux/hooks";
 import { saveTheme } from "@/redux/modules/theme/slice";
+import { useLogoutSessionMutation } from "@/redux/services/auth/api";
+import { useRemovePushTokenMutation } from "@/redux/services/notifications/api";
+import { useGetProfileQuery } from "@/redux/services/profile/api";
+import { useLogoutMutation } from "@/redux/services/storage/api";
 import i18n from "@/utils/i18n";
+import { registeredPushToken } from "@/hooks/useRegisterPush";
 import { Ionicons } from "@expo/vector-icons";
+import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -29,7 +37,7 @@ const LANGUAGES = [
 
 const Settings = () => {
   // const [notifications, setNotifications] = useState(true);
-  const [locationSharing, setLocationSharing] = useState(true);
+  // const [locationSharing, setLocationSharing] = useState(true);
   const [langModalVisible, setLangModalVisible] = useState(false);
   const [medicalIdVisible, setMedicalIdVisible] = useState(false);
   const [emergencyContactsVisible, setEmergencyContactsVisible] =
@@ -39,6 +47,11 @@ const Settings = () => {
   const router = useRouter();
   const { mode, themeColors } = useAppSelector((state) => state.theme);
   const { t } = useTranslation();
+  const { data: profile } = useGetProfileQuery({});
+
+  const [logout] = useLogoutMutation();
+  const [logoutSession] = useLogoutSessionMutation();
+  const [removePushToken] = useRemovePushTokenMutation();
 
   const currentLang =
     LANGUAGES.find((l: { code: string }) => l.code === i18n.language) ??
@@ -49,41 +62,52 @@ const Settings = () => {
   const toggleDeleteAccountModal = () =>
     setShowDeleteAccountModal((prev: boolean) => !prev);
 
-  const logoutHandler = () => router.push("/login");
-
   const editProfileHandler = () => router.push("/edit-profile");
   const helpCenterHandler = () => router.push("/help-center");
   const privacyPolicyHandler = () => router.push("/privacy-policy");
 
-  const firstName = "John";
-  const lastName = "Doe";
-  const initials = firstName?.charAt(0) + lastName?.charAt(0);
+  const logoutHandler = async () => {
+    const token = registeredPushToken();
+    // The results do not matter: the session on this phone ends either way
+    await Promise.all([token && removePushToken(token), logoutSession()]);
+    await logout();
+  };
+
+  const fullName = profile?.fullName ?? "";
+  const nameParts = fullName.trim().split(" ");
+  const firstName = nameParts[0] ?? "";
+  const lastName = nameParts[1] ?? "";
+  const initials =
+    (firstName.charAt(0) + lastName.charAt(0)).toUpperCase() || "?";
 
   return (
     <ViewContainer tabScreen>
-      <View style={styles.header}>
-        <Text style={[styles.title, { color: themeColors.text }]}>
-          {t("Settings")}
-        </Text>
-      </View>
+      <Header title="Settings" />
 
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        <TouchableOpacity
+        <View
           style={[styles.profileCard, { backgroundColor: themeColors.card }]}
-          activeOpacity={0.8}
         >
-          <View style={styles.profileAvatar}>
-            <Text style={styles.profileInitials}>{initials}</Text>
-          </View>
+          {profile?.photoUri ? (
+            <Image
+              source={{ uri: profile.photoUri }}
+              style={styles.profileAvatar}
+            />
+          ) : (
+            <View style={styles.profileAvatar}>
+              <Text style={styles.profileInitials}>{initials}</Text>
+            </View>
+          )}
           <View style={styles.profileInfo}>
             <Text style={[styles.profileName, { color: themeColors.text }]}>
-              {firstName} {lastName}
+              {fullName || "—"}
             </Text>
             <Text style={styles.profileSubtitle}>
-              {t("Blood type")}: <Text style={styles.bloodType}>0+</Text>
+              {t("Blood type")}:{" "}
+              <Text style={styles.bloodType}>{profile?.bloodType ? t(profile.bloodType) : "-"}</Text>
             </Text>
           </View>
           <TouchableOpacity
@@ -92,7 +116,7 @@ const Settings = () => {
           >
             <Ionicons name="pencil" size={18} color="#007AFF" />
           </TouchableOpacity>
-        </TouchableOpacity>
+        </View>
 
         <Text style={styles.sectionTitle}>{t("Emergency Setup")}</Text>
         <View style={[styles.card, { backgroundColor: themeColors.card }]}>
@@ -109,6 +133,7 @@ const Settings = () => {
             bgColor="#FFEBEA"
             label={t("Medical ID")}
             onPress={() => setMedicalIdVisible(true)}
+            isLast={true}
           />
           {/* <SettingItem
             icon="location"
@@ -169,6 +194,18 @@ const Settings = () => {
           </TouchableOpacity>
         </View>
 
+        <Text style={styles.sectionTitle}>{t("Security")}</Text>
+        <View style={[styles.card, { backgroundColor: themeColors.card }]}>
+          <SettingItem
+            icon="key"
+            color="#5E5CE6"
+            bgColor="#EFEFFB"
+            label={t("Change password")}
+            onPress={() => router.push("/change-password")}
+            isLast={true}
+          />
+        </View>
+
         <Text style={styles.sectionTitle}>{t("Support")}</Text>
         <View style={[styles.card, { backgroundColor: themeColors.card }]}>
           <SettingItem
@@ -202,7 +239,7 @@ const Settings = () => {
           <Text style={styles.logoutText}>{t("Log Out")}</Text>
         </TouchableOpacity>
 
-        <Text style={styles.versionText}>{t("App Version")} 2.4.0</Text>
+        <Text style={styles.versionText}>{t("App Version")} {Constants.expoConfig?.version}</Text>
       </ScrollView>
       <ChangeLanguage
         langModalVisible={langModalVisible}
@@ -217,7 +254,6 @@ const Settings = () => {
         onClose={() => setEmergencyContactsVisible(false)}
       />
       <DeleteAccountModal
-        personalNumber={"1234567890"}
         showDeleteAccountModal={showDeleteAccountModal}
         toggleDeleteAccountModal={toggleDeleteAccountModal}
         logoutHandler={logoutHandler}
@@ -229,14 +265,6 @@ const Settings = () => {
 export default Settings;
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: 20,
-    paddingVertical: 25,
-  },
-  title: { fontSize: 20, fontWeight: "700" },
   scrollContent: {
     paddingHorizontal: 20,
     paddingBottom: 40,

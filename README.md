@@ -2,17 +2,16 @@
 
 A mobile app for reporting emergencies in Kosovo, built with React Native, Expo SDK 54 and TypeScript. Users report an emergency with their GPS location in a few taps, or call the police, ambulance or fire service directly. The app is available in Albanian, English and Serbian, with light and dark mode.
 
-> **Status: in development.** The screens, emergency reporting flow, direct calling, settings and translations are built. Login and registration are UI only, the profile still shows placeholder data, and reports are sent to a local development API.
-
 ## Features
 
 - **Emergency reporting:** a large pulsing button opens the report form. The app gets the user's GPS position (`expo-location`, highest accuracy), turns it into a street address, and lets the user pick a type (car crash, medical, fire, violence, rescue, other) and add details
 - **Direct calling:** one tap to call Police (192), Ambulance (194) or Firefighters (193), with a confirmation dialog before the call starts
-- **My reports:** a list of reports the user has sent
-- **Report confirmation:** a success screen after a report is submitted
-- **Medical ID:** blood type, allergies and medical conditions, picked from preset lists
-- **Emergency contacts:** a list of personal emergency contacts, managed from settings
-- **Settings:** language switch, dark mode, edit profile, help center, privacy policy, log out and delete account
+- **Live reports:** status, timeline and messages from the center, live location sharing, and cancelling a false alarm
+- **No connection:** an unsent report is kept on the phone and sent later, next to a call button
+- **Notifications:** a list with an unread count, and push notifications that open the report
+- **Medical ID:** blood type, allergies, conditions and medications, shown to the center that handles a report
+- **Emergency contacts:** saved contacts, with a prefilled text message to them after a report
+- **Settings:** language switch, dark mode, edit profile, change password, help center, privacy policy, log out and delete account
 - **Translations:** Albanian (default), English and Serbian with `i18next`
 - **Theming:** light and dark color sets kept in Redux
 
@@ -24,8 +23,10 @@ A mobile app for reporting emergencies in Kosovo, built with React Native, Expo 
 | `/(tabs)/my-reports` | Reports the user has sent |
 | `/(tabs)/settings` | Settings |
 | `/add-report` | Emergency report form with location |
-| `/report-success` | Report confirmation |
-| `/edit-profile` | Edit profile |
+| `/report/[id]` | One report with live status |
+| `/pending-report` | A report that is not sent yet |
+| `/notifications` | Notifications |
+| `/edit-profile`, `/change-password` | Profile and password |
 | `/help-center` | FAQ and help |
 | `/privacy-policy` | Privacy policy |
 | `/login`, `/register` | Sign-in and sign-up |
@@ -41,27 +42,22 @@ A mobile app for reporting emergencies in Kosovo, built with React Native, Expo 
 | State and data | Redux Toolkit + RTK Query |
 | Forms | React Hook Form |
 | Location | `expo-location` (GPS and reverse geocoding) |
+| Push notifications | `expo-notifications` |
 | Translations | `i18next`, `react-i18next` |
-| Other | `expo-haptics`, `expo-image-picker`, `expo-secure-store`, `@react-native-community/datetimepicker`, `react-native-element-dropdown` |
+| Other | `expo-haptics`, `expo-image-picker`, `expo-secure-store`, `expo-sms`, `@react-native-community/datetimepicker`, `react-native-element-dropdown` |
 
 ## Project structure
 
 ```
 src/
-  app/
-    (tabs)/            # Home (SOS), my reports, settings
-    add-report.tsx     # Report form with GPS location
-    report-success.tsx
-    edit-profile.tsx, help-center.tsx, privacy-policy.tsx
-    login.tsx, register.tsx
-  components/
-    molecules/, organisms/   # Services list, medical ID, emergency contacts, language picker, delete account
-    ui/                      # Shared layout components
-  constants/           # Colors, emergency types, blood types, allergies, conditions, help center content
+  app/                 # Screens (file-based routes)
+  components/          # Shared components; managers/ run in the background
+  hooks/               # Location, unsent reports, push registration
+  constants/           # Emergency numbers, report statuses, medical lists, colors
   redux/
-    services/          # RTK Query: base API and reports endpoints
-    modules/theme/     # Light/dark theme slice
-  utils/               # i18n setup, date helpers
+    services/          # API calls (RTK Query)
+    modules/           # App state, such as unsent reports and location sharing
+  utils/               # Translations, errors, location, phone calls, push
 assets/locales/        # en.json, sq.json, sr.json
 ```
 
@@ -69,36 +65,53 @@ assets/locales/        # en.json, sq.json, sr.json
 
 Requirements: Node.js 20 or newer, and Expo Go, a development build, or an Android/iOS simulator.
 
-```bash
-npm install
-npx expo start
-```
+1. `npm install`
+2. `cp .env.example .env` and set `EXPO_PUBLIC_API_URL`. The file explains which
+   address to use for a simulator, an emulator and a real phone.
+3. `npx expo start`
 
-The API address is set in `src/redux/services/api-slice.ts` (`BASE_URL`). It currently points to `http://10.0.2.2:4321`, which is the host machine as seen from the Android emulator. On a real phone, change it to your computer's local IP.
+Restart Expo after changing `.env`. Store builds need an `https://` address.
 
 | Script | What it does |
 | --- | --- |
 | `npm start` | Starts the Expo dev server |
 | `npm run android` | Opens the app on Android |
 | `npm run ios` | Opens the app on iOS |
-| `npm run web` | Runs the app in the browser |
 | `npm run lint` | Runs ESLint |
+| `npx tsc --noEmit` | Checks the types |
 
-## Roadmap
+## Push notifications
 
-- [ ] Connect login and registration to the backend, and store tokens in `expo-secure-store`
-- [ ] Load the real user profile and medical ID instead of placeholder data
-- [ ] Send the signed-in user's ID with each report
-- [ ] Notify emergency contacts when a report is sent
-- [ ] Move the API URL into environment config
-- [ ] Push notifications for report status updates
-- [ ] Real-time location sharing during an active emergency
+The app tells the user about a new status or message, also when it is closed.
+This needs a one-time setup:
+
+1. `npx eas-cli@latest init` creates the Expo project and writes its
+   `extra.eas.projectId` to `app.json`. Without it the app runs without push.
+2. Add the FCM (Android) and APNs (iOS) credentials:
+   https://docs.expo.dev/push-notifications/push-notifications-setup/
+3. Use a development or store build. Expo Go on Android has no push support.
+
+The app asks for permission on the report screen once a center has the report,
+never while somebody is still trying to get help.
+
+## Rules worth knowing
+
+- A report counts as sent only after the server confirmed it. Until then it is
+  kept on the phone and shown as "Not sent yet", next to a call button.
+- Before an unsent report is sent again, the app checks whether the server
+  already has it. After 10 minutes it asks the user first.
+- Coordinates `0,0` mean "location unknown".
+- The live location is sent only while a report is open and the app is on the
+  screen. The user can stop it.
+- Push texts never show the emergency type or a message, because others can read
+  the lock screen.
+- Every text goes through `t()` and needs an entry in all three language files.
 
 ## Related repositories
 
-- `emergency-call-backend`: NestJS + Supabase API
-- `emergency-call-dashboard`: Next.js admin dashboard
+- [`emergency-call-backend`](https://github.com/arditvezaj/emergency-call-backend): NestJS + Supabase API
+- [`emergency-call-dashboard`](https://github.com/arditvezaj/emergency-call-dashboard): Next.js dashboard for emergency centers
 
 ## License
 
-MIT
+[MIT](LICENSE)

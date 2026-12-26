@@ -1,6 +1,6 @@
 import { colors } from "@/constants/colors";
 import { useAppSelector } from "@/redux/hooks";
-import i18n from "@/utils/i18n";
+import i18n, { saveLanguage } from "@/utils/i18n";
 import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import {
@@ -32,7 +32,7 @@ const ChangeLanguage = ({
   const { themeColors } = useAppSelector((state) => state.theme);
 
   const handleSelectLanguage = (code: string) => {
-    i18n.changeLanguage(code);
+    void saveLanguage(code);
     setLangModalVisible(false);
   };
 
