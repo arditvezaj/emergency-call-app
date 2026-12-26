@@ -1,7 +1,9 @@
 import ControlledDateTimePicker from "@/components/form/ControlledDateTimePicker";
 import ControlledInput from "@/components/form/ControlledInput";
+import Header from "@/components/atoms/Header";
 import FilesModal from "@/components/form/FilesModal";
 import MultiSelectComponent from "@/components/form/MultiSelectDropdown";
+import ActionButton from "@/components/ui/ActionButton";
 import LoadingSpinner from "@/components/ui/LoadingSpinner";
 import ViewContainer from "@/components/ui/ViewContainer";
 import {
@@ -33,6 +35,12 @@ import {
   View,
 } from "react-native";
 
+/** Undefined when empty. Many keyboards here type a comma: "70,5". */
+const toNumber = (value: unknown) => {
+  const text = String(value ?? "").trim().replace(",", ".");
+  return text ? Number(text) : undefined;
+};
+
 const EditProfile = () => {
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [photoBase64, setPhotoBase64] = useState<string | null>(null);
@@ -44,7 +52,12 @@ const EditProfile = () => {
   const router = useRouter();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
-  const { data: profile, isLoading } = useGetProfileQuery({});
+  const {
+    data: profile,
+    error,
+    isFetching,
+    refetch,
+  } = useGetProfileQuery({});
   const [updateProfile, { isLoading: isSaving }] = useUpdateProfileMutation();
 
   const { control, handleSubmit, reset } = useForm<FieldValues>({
@@ -53,8 +66,8 @@ const EditProfile = () => {
       phone: "",
       medications: "",
       dateOfBirth: null,
-      weight: 0,
-      height: 0,
+      weight: "",
+      height: "",
     },
   });
 
@@ -66,8 +79,8 @@ const EditProfile = () => {
       phone: profile.phoneNumber ?? "",
       medications: profile.medications ?? "",
       dateOfBirth: profile.dateOfBirth ? new Date(profile.dateOfBirth) : null,
-      weight: profile.weight ? String(profile.weight) : 0,
-      height: profile.height ? String(profile.height) : 0,
+      weight: profile.weight ? String(profile.weight) : "",
+      height: profile.height ? String(profile.height) : "",
       photoUri: profile.photoUri,
     });
 
@@ -77,7 +90,25 @@ const EditProfile = () => {
     if (profile.photoUri) setPhotoUri(profile.photoUri);
   }, [profile, reset]);
 
-  if (isLoading) return <LoadingSpinner />;
+  // An empty form must not be saved: it would erase the medical data
+  if (!profile) {
+    if (isFetching || !error) return <LoadingSpinner />;
+    return (
+      <ViewContainer>
+        <Header title="Edit Profile" backButton />
+        <View style={styles.scrollContent}>
+          <Text style={[styles.errorText, { color: themeColors.text }]}>
+            {getErrorMessage(error)}
+          </Text>
+          <ActionButton
+            icon="refresh"
+            title={t("Try again")}
+            onPress={refetch}
+          />
+        </View>
+      </ViewContainer>
+    );
+  }
 
   const fullName: string = profile?.fullName ?? "";
   const nameParts = fullName.trim().split(" ");
@@ -123,14 +154,23 @@ const EditProfile = () => {
   };
 
   const onSubmit = async (data: FieldValues) => {
-    const { fullName, weight, height, dateOfBirth, ...rest } = data;
+    const { fullName, dateOfBirth, ...rest } = data;
+    const weight = toNumber(data.weight);
+    const height = toNumber(data.height);
+    if (Number.isNaN(weight) || Number.isNaN(height)) {
+      Alert.alert(
+        t("Update Failed"),
+        t("Enter weight and height as numbers."),
+      );
+      return;
+    }
 
     try {
       await updateProfile({
         ...rest,
         name: fullName,
-        weight: weight ? Number(weight) : undefined,
-        height: height ? Number(height) : undefined,
+        weight,
+        height,
         dateOfBirth:
           dateOfBirth instanceof Date
             ? dateOfBirth.toISOString()
@@ -265,7 +305,7 @@ const EditProfile = () => {
                 id: type.id,
                 title: t(type.title),
               }))}
-              value={t(bloodType)}
+              value={bloodType}
               onChange={setBloodType}
               label="Blood type"
               placeholder="Select blood type"
@@ -343,6 +383,11 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingBottom: 40,
+  },
+  errorText: {
+    marginVertical: 24,
+    textAlign: "center",
+    fontSize: 15,
   },
   avatarSection: {
     alignItems: "center",

@@ -112,7 +112,7 @@ const MedicalIdModal = ({ visible, onClose }: MedicalIdModalProps) => {
           <View style={[styles.card, { backgroundColor: themeColors.card }]}>
             <MedicalIDRow
               label="Blood type"
-              value={profile?.bloodType}
+              value={profile?.bloodType ? t(profile.bloodType) : ""}
               isCritical={true}
             />
             <MedicalIDRow
