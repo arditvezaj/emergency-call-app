@@ -32,7 +32,6 @@ export const authApi = apiSlice.injectEndpoints({
         method: "POST",
         body: { ...body, platform: "mobile" },
       }),
-      invalidatesTags: ["Auth"],
       onQueryStarted: async (_, { queryFulfilled, dispatch }) => {
         try {
           const { data } = await queryFulfilled;
