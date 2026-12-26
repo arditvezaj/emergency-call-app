@@ -3,7 +3,6 @@ import ViewContainer from "@/components/ui/ViewContainer";
 import { useAppSelector } from "@/redux/hooks";
 import { Ionicons } from "@expo/vector-icons";
 import * as Linking from "expo-linking";
-import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import {
   Alert,
@@ -15,11 +14,8 @@ import {
 } from "react-native";
 
 const PrivacyPolicy = () => {
-  const router = useRouter();
   const { t } = useTranslation();
   const { themeColors } = useAppSelector((state) => state.theme);
-
-  const backHandler = () => router.back();
 
   const handleEmailPress = async () => {
     const email = "arditvezaj1@gmail.com";
